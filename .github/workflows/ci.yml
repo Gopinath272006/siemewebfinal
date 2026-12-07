@@ -1,0 +1,52 @@
+name: CI & Deploy
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:hygiene
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-build
+          path: dist
+
+  e2e-and-a11y:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx vite preview --port 4173 & sleep 2 && npx playwright test tests/e2e/site.spec.mjs
+        env:
+          E2E_BASE_URL: http://localhost:4173
+
+  deploy-production:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [quality, e2e-and-a11y]
+    runs-on: ubuntu-latest
+    environment: production # Requires manual reviewer approval in GitHub Settings -> Environments
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Trigger Vercel/Netlify production deploy hook here"
