@@ -1,5 +1,8 @@
 export const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
-export const WEB3FORMS_ACCESS_KEY = "57b0fa2d-e4c4-4c8d-aa0f-494d2603a70a";
+export const WEB3FORMS_ACCESS_KEY =
+  (typeof import.meta !== "undefined" &&
+    import.meta.env?.VITE_WEB3FORMS_ACCESS_KEY) ||
+  "57b0fa2d-e4c4-4c8d-aa0f-494d2603a70a";
 
 export interface Web3FormsResponse {
   success: boolean;

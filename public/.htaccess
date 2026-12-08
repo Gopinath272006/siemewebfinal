@@ -1,10 +1,14 @@
 # Hostinger / Apache Production Configuration
+DirectoryIndex index.html
 RewriteEngine On
 
 # Force HTTPS & canonical non-www
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\.sieme\.in$ [NC]
 RewriteRule ^ https://sieme.in%{REQUEST_URI} [L,R=301]
+
+# Canonicalize /products/:slug to /product/:slug
+RewriteRule ^products/(watch|audio|drive)/?$ /product/$1 [L,R=301]
 
 # Custom 404
 ErrorDocument 404 /404.html
@@ -28,7 +32,7 @@ AddType application/manifest+json .webmanifest
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 
-  <FilesMatch "\.(js|css|svg|png|webp|avif|woff2|mp4|webm)$">
+  <FilesMatch "\.(js|css|svg|png|jpg|jpeg|webp|avif|ico|woff2|mp4|webm)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 

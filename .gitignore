@@ -27,3 +27,12 @@ playwright-report
 *.njsproj
 *.sln
 *.sw?
+
+# Certificates, private keys & deployment caches
+*.pem
+*.key
+*.p12
+*.pfx
+coverage
+.vercel
+.netlify
