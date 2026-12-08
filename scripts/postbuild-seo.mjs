@@ -296,7 +296,28 @@ ${indexableRoutes
 fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
 
 // 2. Prerender per-route static HTML with full crawler-readable metadata & Schema.org graph
-const baseIndexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+const rawIndexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+
+// Prioritize external CSS before modulepreload/module scripts so render starts with full styles
+function prioritizeStylesheets(html) {
+  const stylesheetMatches = html.match(/<link rel="stylesheet"[^>]*>\s*/g);
+  if (!stylesheetMatches || stylesheetMatches.length === 0) return html;
+  let cleaned = html;
+  for (const tag of stylesheetMatches) {
+    cleaned = cleaned.replace(tag, "");
+  }
+  const stylesBlock = stylesheetMatches.map((s) => `    ${s.trim()}`).join("\n");
+  return cleaned.replace(
+    /<script type="module"/,
+    `${stylesBlock}\n    <script type="module"`
+  );
+}
+
+const baseIndexHtml = prioritizeStylesheets(rawIndexHtml);
+
+function renderSsrShell(heading, body, showSecondaryCta = true) {
+  return `<div id="root"><div class="sieme-ssr"><header class="sieme-ssr-hdr"><div class="sieme-ssr-hdr-in"><a href="/" class="sieme-ssr-brand">SIEME</a><nav class="sieme-ssr-nav" aria-label="Primary"><a href="/">Home</a><a href="/business-solutions">Business Solutions</a><a href="/product">Product</a><a href="/intelligence">Intelligence</a><a href="/about">About Us</a><a href="/careers">Careers</a><a href="/contact">Contact</a></nav><a href="/contact#schedule-demo" class="sieme-ssr-cta">Schedule Demo</a></div></header><main class="sieme-ssr-main"><h1 class="sieme-ssr-title">${heading}</h1><p class="sieme-ssr-desc">${body}</p>${showSecondaryCta ? '<a href="/contact#schedule-demo" class="sieme-ssr-cta">Schedule Demo</a>' : '<a href="/" class="sieme-ssr-cta">Back to Home</a>'}</main></div></div>`;
+}
 
 function renderPrerenderedHtml(r) {
   const canonicalUrl = `${baseUrl}${r.path}`;
@@ -343,7 +364,7 @@ function renderPrerenderedHtml(r) {
     `  </head>`,
   ].join("\n");
 
-  const bodyContent = `<div id="root"><main style="max-width:800px;margin:40px auto;font-family:sans-serif;padding:0 24px"><h1>${r.heading}</h1><p>${r.body}</p><nav><a href="/">Home</a> | <a href="/business-solutions">Business Solutions</a> | <a href="/product">Product</a> | <a href="/intelligence">Intelligence</a> | <a href="/about">About</a> | <a href="/careers">Careers</a> | <a href="/contact">Contact</a></nav></main></div>`;
+  const bodyContent = renderSsrShell(r.heading, r.body, true);
 
   return baseIndexHtml
     .replace(/<title>.*?<\/title>/, `<title>${escapeAttr(r.title)}</title>`)
@@ -368,7 +389,7 @@ const notFoundHtml = baseIndexHtml
   .replace(/<\/head>/, `  <meta name="robots" content="noindex,nofollow" />\n  </head>`)
   .replace(
     '<div id="root"></div>',
-    `<div id="root"><main style="max-width:600px;margin:40px auto;font-family:sans-serif;padding:0 24px"><h1>Page not found</h1><p>The page you are looking for does not exist.</p><a href="/">Back to Home</a></main></div>`
+    renderSsrShell("Page not found", "The page you are looking for does not exist.", false)
   );
 fs.writeFileSync(path.join(distDir, "404.html"), notFoundHtml, "utf8");
 

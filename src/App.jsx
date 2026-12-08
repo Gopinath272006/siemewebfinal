@@ -94,7 +94,7 @@ function App() {
 
           <main className="relative z-10 flex-1 pt-16 flex flex-col">
             <div className="flex-1">
-              <Suspense fallback={<div className="min-h-[85vh]" />}>
+              <Suspense fallback={<div className="min-h-[85vh] bg-white" />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/business-solutions" element={<Products />} />
