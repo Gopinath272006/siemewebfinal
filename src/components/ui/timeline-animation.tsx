@@ -7,6 +7,7 @@ import {
   type Variants,
 } from "framer-motion";
 import {
+  getIsConstrainedDevice,
   getPrefersReducedMotion,
   useElementInView,
 } from "@/hooks/use-in-view-safe";
@@ -42,6 +43,22 @@ export type TimelineContentProps<T extends TimelineTag = "div"> = {
   HTMLMotionProps<T>,
   "as" | "custom" | "variants" | "initial" | "animate" | "className" | "children"
 >;
+
+const COMPACT_VARIANTS: Variants = {
+  visible: (i: number) => ({
+    y: 0,
+    opacity: 1,
+    transition: {
+      delay: Math.min(i, 6) * 0.04,
+      duration: 0.3,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  }),
+  hidden: {
+    y: 12,
+    opacity: 0,
+  },
+};
 
 const DEFAULT_VARIANTS: Variants = {
   visible: (i: number) => ({
@@ -81,6 +98,7 @@ export function TimelineContent<T extends TimelineTag = "div">({
     HTMLMotionProps<T>
   >;
 
+  const isConstrained = getIsConstrainedDevice();
   const prefersReducedMotion = getPrefersReducedMotion();
   const isVisible = useElementInView(timelineRef, {
     once,
@@ -88,7 +106,7 @@ export function TimelineContent<T extends TimelineTag = "div">({
     disabled: prefersReducedMotion,
   });
 
-  const variants = customVariants ?? DEFAULT_VARIANTS;
+  const variants = customVariants ?? (isConstrained ? COMPACT_VARIANTS : DEFAULT_VARIANTS);
 
   return (
     <MotionTag

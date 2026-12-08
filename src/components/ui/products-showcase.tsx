@@ -19,10 +19,11 @@ import {
   Layers,
   LifeBuoy,
   MessageSquare,
+  Minimize2,
   Package,
-  PenLine,
   Pill,
   Receipt,
+  RefreshCw,
   Search,
   ShoppingCart,
   Star,
@@ -36,15 +37,17 @@ import {
 import { siteConfig } from "@/config/site";
 import { trackEvent } from "@/lib/analytics";
 import { getStoredUtmParams } from "@/lib/utm";
+import { submitToWeb3Forms } from "@/lib/web3forms";
 import {
+  getIsConstrainedDevice,
   getPrefersReducedMotion,
   useElementInView,
 } from "@/hooks/use-in-view-safe";
 import { cn } from "@/lib/utils";
 import {
-  AnimatedTestimonials,
-  type TestimonialItem,
-} from "@/components/ui/testimonials-with-marquee-utils/animated-testimonials";
+  VerticalMarqueeDemo,
+  type VerticalMarqueeItem,
+} from "@/components/ui/marquee-03";
 
 const QUICK_JUMP_ITEMS = [
   { id: "lvora", label: "LVORA" },
@@ -175,74 +178,80 @@ const BEE_PIPELINE_COLS = [
   },
 ];
 
-const ECOSYSTEM_PILLAR_CARDS: TestimonialItem[] = [
+const ECOSYSTEM_MARQUEE_ITEMS: VerticalMarqueeItem[] = [
   {
-    eyebrow: "LVORA · HEALTHCARE SIMPLIFIED",
-    description:
-      "Unifies patient management, pharmacy, medical records, billing, and multi-branch clinical analytics inside one calm interface.",
     name: "LVORA Clinical Suite",
-    handle: "Healthcare Management",
-    tag: "LV",
+    username: "@lvora · Healthcare",
+    badge: "LV",
+    body: "Unifies patient management, pharmacy, medical records, billing, and multi-branch clinical analytics inside one calm interface.",
   },
   {
-    eyebrow: "SPACE · TRACK. MEET. BLEND.",
-    description:
-      "Brings meeting schedules, employee self-service portals, structured HR interviews, and team collaboration into one shared rhythm.",
     name: "SPACE Workspace",
-    handle: "Team & HR OS",
-    tag: "SP",
+    username: "@space · Team & HR OS",
+    badge: "SP",
+    body: "Brings meeting schedules, employee self-service portals, structured HR interviews, and team collaboration into one shared rhythm.",
   },
   {
-    eyebrow: "BEE · BUSINESS ECOSYSTEM ENGINE",
-    description:
-      "Connects engineering, planning, purchase, inventory, quality, production, finance, and sales under real-time operational control.",
     name: "BEE Enterprise ERP",
-    handle: "Operations Engine",
-    tag: "BE",
+    username: "@bee · Operations",
+    badge: "BE",
+    body: "Connects engineering, planning, purchase, inventory, quality, production, finance, and sales under real-time operational control.",
   },
   {
-    eyebrow: "SMART WATCHES · BIOMETRICS",
-    description:
-      "Beyond Time. Beyond Watches. Continuous health, fitness, and lifestyle intelligence synced natively across your SIEME stack.",
     name: "SIEME Watch",
-    handle: "Waitlist Open",
-    tag: "SW",
+    username: "@watch · Waitlist Open",
+    badge: "SW",
+    body: "Beyond Time. Beyond Watches. Continuous health, fitness, and lifestyle intelligence synced natively across your SIEME stack.",
   },
   {
-    eyebrow: "AUDIO & DRIVE · MOBILITY",
-    description:
-      "Always connected, never attached — pairing spatial audio assistance with real-time connected cabin intelligence for every journey.",
     name: "SIEME Audio & Drive",
-    handle: "Connected Hardware",
-    tag: "AD",
+    username: "@mobility · Hardware",
+    badge: "AD",
+    body: "Always connected, never attached — pairing spatial audio assistance with real-time connected cabin intelligence for every journey.",
   },
   {
-    eyebrow: "BEE SI & LVORA SI · IN DEVELOPMENT",
-    description:
-      "Context-aware enterprise and personal intelligence designed to answer operational questions and elevate everyday decisions.",
-    name: "SIEME Intelligence",
-    handle: siteConfig.claims.aiStatusBadge,
-    tag: "SI",
+    name: "BEE & LVORA SI",
+    username: `@sieme_si · ${siteConfig.claims.aiStatusBadge}`,
+    badge: "SI",
+    body: "Context-aware enterprise and personal intelligence designed to answer operational questions and elevate everyday decisions.",
+  },
+  {
+    name: "LVORA Multi-Branch",
+    username: "@lvora · Clinics",
+    badge: "LB",
+    body: "Coordinated scheduling, patient intake, and real-time clinical oversight engineered to scale cleanly across clinic locations.",
+  },
+  {
+    name: "SPACE Portal & Align",
+    username: "@space · Workflows",
+    badge: "SA",
+    body: "Clear task ownership, help centre knowledge bases, and self-service portals built so nothing falls between team handoffs.",
+  },
+  {
+    name: "BEE Quality & GST",
+    username: "@bee · Compliance",
+    badge: "BQ",
+    body: "Structured batch quality inspection, multi-warehouse stock visibility, and automated GST accounting inside one unified system.",
   },
 ];
 
-const DIVISION_HEADLINE_WORDS = "Built to deliver across every SIEME division".split(" ");
+const DIVISION_HEADLINE_WORDS = "Built to deliver across connected SIEME ecosystem".split(" ");
 
 const ONBOARDING_CARDS = [
   {
-    Icon: PenLine,
-    lead: "Comprehensive onboarding tailored to your workflow",
-    body: " — from clinic or ERP data setup to team training, every step is structured to match your exact operations and goals.",
+    Icon: Minimize2,
+    lead: "Simplify · Where we started",
+    body: " — We began by studying where teams lose time, then shaped SIEME to simplify everyday workflows, remove unnecessary complexity and make adoption confident from day one.",
   },
   {
-    Icon: CheckSquare,
-    lead: "Intuitive from day 1",
-    body: " — zero unnecessary complexity, so your team can schedule consultations, coordinate projects, and monitor operations within minutes.",
+    Icon: RefreshCw,
+    lead: "Synchronize · What we deliver",
+    body: " — Today SIEME synchronizes people, processes and information in one connected ecosystem, so every department works from the same live data and decisions move faster.",
   },
   {
-    Icon: Users,
-    lead: "Dedicated specialist support",
-    body: ` — direct guidance from SIEME specialists via ${siteConfig.contact.email} to keep deployments smooth, secure, and scaling.`,
+    Icon: TrendingUp,
+    lead: "Scale · What we deliver",
+    body: " — With intelligence woven across the ecosystem, SIEME gives organizations a foundation to keep improving and scale with confidence.",
   },
 ];
 
@@ -287,7 +296,41 @@ function ScrollSection({
   );
 }
 
-export default function ProductsShowcase() {
+/** Shared product eyebrow badge displaying the compact product mark before its label. */
+function ProductEyebrow({
+  label,
+  logoSrc,
+  logoAlt,
+}: {
+  label: string;
+  logoSrc: string;
+  logoAlt: string;
+}) {
+  return (
+    <div className="inline-flex items-center gap-2.5">
+      <img
+        src={logoSrc}
+        alt={logoAlt}
+        className="w-9 h-9 rounded-md object-contain shrink-0"
+      />
+      <p className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-[#0176d3]">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+export interface ProductsShowcaseProps {
+  sourceRoute?: string;
+  sourceTopic?: string;
+  sourceMessage?: string;
+}
+
+export default function ProductsShowcase({
+  sourceRoute = "/business-solutions",
+  sourceTopic = "Business Solutions Demo",
+  sourceMessage = "Demo request from SIEME Business Solutions showcase",
+}: ProductsShowcaseProps = {}) {
   const [activeQuickId, setActiveQuickId] = useState<string>("lvora");
   const [workEmail, setWorkEmail] = useState("");
   const [demoSubmitting, setDemoSubmitting] = useState(false);
@@ -310,35 +353,33 @@ export default function ProductsShowcase() {
     trackEvent("demo_request", { source: "business_solutions_bottom_cta" });
 
     try {
-      const res = await fetch("/api/demo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "demo",
+      const utm = getStoredUtmParams();
+      await submitToWeb3Forms({
+        subject: `SIEME Demo Request: ${sourceTopic}`,
+        replyTo: workEmail.trim(),
+        fields: {
+          inquiry_type: "demo",
           email: workEmail.trim(),
-          message: "Demo request from SIEME Business Solutions showcase",
-          topic: "Business Solutions Demo",
-          sourceRoute: "/business-solutions",
-          consentGiven: true,
-          utm: getStoredUtmParams(),
-        }),
+          topic: sourceTopic,
+          message: sourceMessage,
+          source_route: sourceRoute,
+          consent_given: true,
+          utm_source: utm?.utm_source,
+          utm_medium: utm?.utm_medium,
+          utm_campaign: utm?.utm_campaign,
+          utm_content: utm?.utm_content,
+          utm_term: utm?.utm_term,
+        },
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setDemoError(
-          data.error ||
-            `Unable to send your request right now. Please email ${siteConfig.contact.email}.`
-        );
-        return;
-      }
       setDemoStatus(
-        data.message ||
-          "Thank you! Your request has been submitted. A SIEME specialist will reach out shortly."
+        "Thank you! Your request has been submitted. A SIEME specialist will reach out shortly."
       );
       setWorkEmail("");
-    } catch {
+    } catch (err) {
       setDemoError(
-        `Network error. Please try again or email ${siteConfig.contact.email}.`
+        err instanceof Error && err.message
+          ? err.message
+          : `Network error. Please try again or email ${siteConfig.contact.email}.`
       );
     } finally {
       setDemoSubmitting(false);
@@ -352,18 +393,21 @@ export default function ProductsShowcase() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-zinc-200 pb-8">
           <div className="max-w-2xl space-y-3">
             <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-600">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" aria-hidden="true" />
-              <span>SIEME BUSINESS SOLUTIONS</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0a45ff]" aria-hidden="true" />
+              <span>The SIEME Experience</span>
             </span>
             <h1
-              className="text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-[-0.035em] font-semibold text-[#111111]"
+              className="text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.04] tracking-[-0.032em] font-semibold text-balance text-[#111111]"
               style={{ fontFamily: "var(--font-sans)" }}
             >
-              Business solutions built to scale.
+              One ecosystem.{" "}
+              <span className="block sm:inline text-[#0176d3]">
+                Many possibilities.
+              </span>
             </h1>
             <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-              Discover LVORA, SPACE, and BEE — engineered to streamline clinics,
-              workspaces, and enterprise operations on one unified cloud core.
+              Discover a family of intelligent products built to work naturally
+              together.
             </p>
           </div>
 
@@ -379,10 +423,10 @@ export default function ProductsShowcase() {
                   type="button"
                   onClick={() => scrollToSection(item.id)}
                   className={cn(
-                    "px-4 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer border",
+                    "px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer border",
                     isSelected
-                      ? "bg-[#111111] text-white border-[#111111] hover:bg-zinc-800"
-                      : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100 hover:text-[#111111]"
+                      ? "bg-[#0a45ff] text-white border-[#0a45ff] hover:bg-[#0035db] shadow-[0_8px_20px_-6px_rgba(10,69,255,0.45)]"
+                      : "bg-zinc-50 text-[#111111] border-zinc-200 hover:border-[#0a45ff]/40 hover:text-[#0a45ff]"
                   )}
                 >
                   {item.label}
@@ -391,7 +435,7 @@ export default function ProductsShowcase() {
             })}
             <Link
               to="/intelligence"
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-full text-xs font-medium bg-zinc-50 text-zinc-700 border border-zinc-200 hover:bg-zinc-100 hover:text-[#111111] transition-colors"
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-full text-xs font-semibold bg-zinc-50 text-[#111111] border border-zinc-200 hover:border-[#0a45ff]/40 hover:text-[#0a45ff] transition-colors"
             >
               <span>SIEME Intelligence</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -411,22 +455,24 @@ export default function ProductsShowcase() {
                 variants={sectionRevealVariants}
                 className="lg:col-span-5 space-y-6"
               >
-                <p className="text-xs font-medium text-zinc-500">
-                  LVORA &middot; Healthcare simplified
-                </p>
+                <ProductEyebrow
+                  label="LVORA"
+                  logoSrc="/lvora-logo.jpg"
+                  logoAlt="LVORA logo"
+                />
 
                 <h2
-                  className="text-4xl sm:text-5xl leading-[1.08] tracking-[-0.035em] font-semibold text-[#111111]"
+                  className="text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.05] tracking-[-0.032em] font-semibold text-balance text-[#111111]"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
-                  Streamline every clinical workflow
+                  Healthcare{" "}
+                  <span className="block text-[#0176d3]">simplified</span>
                 </h2>
 
-                <p className="text-base leading-relaxed text-zinc-500">
-                  <strong className="font-semibold text-[#111111]">
-                    Simplify patient care and clinic management
-                  </strong>{" "}
-                  from patient intake and scheduling to EMR, pharmacy, and real-time analytics.
+                <p className="text-base leading-relaxed text-zinc-600">
+                  Streamline every clinical touchpoint - from patient intake and
+                  scheduling to electronic medical records, billing and real-time
+                  analytics.
                 </p>
 
                 <div className="flex flex-wrap gap-2">
@@ -444,7 +490,7 @@ export default function ProductsShowcase() {
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <Link
                     to="/contact?topic=LVORA#schedule-demo"
-                    className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-zinc-800 text-white px-6 py-3 text-sm font-medium transition-colors"
+                    className="inline-flex items-center justify-center rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white px-6 py-3 text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors"
                   >
                     Try LVORA demo
                   </Link>
@@ -455,7 +501,7 @@ export default function ProductsShowcase() {
                     onClick={() =>
                       trackEvent("product_explore_click", { product: "LVORA" })
                     }
-                    className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#111111] transition-colors"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#111111] hover:text-[#0a45ff] transition-colors"
                   >
                     <span>Explore LVORA</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -501,22 +547,24 @@ export default function ProductsShowcase() {
                 variants={sectionRevealVariants}
                 className="lg:col-span-5 space-y-6"
               >
-                <p className="text-xs font-medium text-zinc-500">
-                  SPACE &middot; Track. Meet. Blend.
-                </p>
+                <ProductEyebrow
+                  label="SPACE"
+                  logoSrc="/space-logo.webp"
+                  logoAlt="SPACE logo"
+                />
 
                 <h2
-                  className="text-4xl sm:text-5xl leading-[1.08] tracking-[-0.035em] font-semibold text-[#111111]"
+                  className="text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.05] tracking-[-0.032em] font-semibold text-balance text-[#111111]"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
-                  Deliver projects and hiring on rhythm
+                  Track. Meet.{" "}
+                  <span className="block text-[#0176d3]">Blend.</span>
                 </h2>
 
-                <p className="text-base leading-relaxed text-zinc-500">
-                  <strong className="font-semibold text-[#111111]">
-                    Organize team meetings, HR interviews, and portals
-                  </strong>{" "}
-                  with integrated workspace tools that every team loves using.
+                <p className="text-base leading-relaxed text-zinc-600">
+                  Streamline team coordination, meeting schedules, employee
+                  self-service, and end-to-end HR interviews in one intelligent
+                  workspace.
                 </p>
 
                 <div className="flex flex-wrap gap-2">
@@ -534,7 +582,7 @@ export default function ProductsShowcase() {
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <Link
                     to="/contact?topic=SPACE#schedule-demo"
-                    className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-zinc-800 text-white px-6 py-3 text-sm font-medium transition-colors"
+                    className="inline-flex items-center justify-center rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white px-6 py-3 text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors"
                   >
                     Try SPACE demo
                   </Link>
@@ -545,7 +593,7 @@ export default function ProductsShowcase() {
                     onClick={() =>
                       trackEvent("product_explore_click", { product: "SPACE" })
                     }
-                    className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#111111] transition-colors"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#111111] hover:text-[#0a45ff] transition-colors"
                   >
                     <span>Explore SPACE</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -642,22 +690,24 @@ export default function ProductsShowcase() {
                 variants={sectionRevealVariants}
                 className="lg:col-span-5 space-y-6"
               >
-                <p className="text-xs font-medium text-zinc-500">
-                  BEE &middot; Business ecosystem engine
-                </p>
+                <ProductEyebrow
+                  label="BEE"
+                  logoSrc="/bee-logo.jpg"
+                  logoAlt="BEE logo"
+                />
 
                 <h2
-                  className="text-4xl sm:text-5xl leading-[1.08] tracking-[-0.035em] font-semibold text-[#111111]"
+                  className="text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.05] tracking-[-0.032em] font-semibold text-balance text-[#111111]"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
-                  Unify enterprise supply to finance
+                  Business Ecosystem{" "}
+                  <span className="block text-[#0176d3]">Engine</span>
                 </h2>
 
-                <p className="text-base leading-relaxed text-zinc-500">
-                  <strong className="font-semibold text-[#111111]">
-                    Orchestrate engineering, inventory, and production
-                  </strong>{" "}
-                  inside one high-velocity enterprise operating system.
+                <p className="text-base leading-relaxed text-zinc-600">
+                  Integrate procurement, inventory, manufacturing, sales,
+                  finance and real-time analytics inside one high-velocity
+                  enterprise operating system.
                 </p>
 
                 <div className="flex flex-wrap gap-2">
@@ -675,7 +725,7 @@ export default function ProductsShowcase() {
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <Link
                     to="/contact?topic=BEE#schedule-demo"
-                    className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-zinc-800 text-white px-6 py-3 text-sm font-medium transition-colors"
+                    className="inline-flex items-center justify-center rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white px-6 py-3 text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors"
                   >
                     Try BEE demo
                   </Link>
@@ -684,7 +734,7 @@ export default function ProductsShowcase() {
                     onClick={() =>
                       trackEvent("product_explore_click", { product: "BEE" })
                     }
-                    className="inline-flex items-center gap-1 text-sm font-medium text-zinc-700 hover:text-[#111111] transition-colors"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#111111] hover:text-[#0a45ff] transition-colors"
                   >
                     <span>Explore BEE</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -771,7 +821,7 @@ export default function ProductsShowcase() {
           <div className="py-16 md:py-24 w-full">
             <div className="px-6 sm:px-8 lg:px-12 max-w-3xl mx-auto text-center space-y-5 mb-12 md:mb-14">
               <h2
-                className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] leading-[1.08] text-[#111111]"
+                className="text-[clamp(2rem,4.5vw,3.5rem)] font-semibold tracking-[-0.032em] leading-[1.05] text-balance text-[#111111]"
                 style={{ fontFamily: "var(--font-sans)" }}
               >
                 {DIVISION_HEADLINE_WORDS.map((word, index) => (
@@ -780,19 +830,30 @@ export default function ProductsShowcase() {
                       initial={
                         prefersReduced
                           ? false
-                          : { opacity: 0, filter: "blur(6px)", y: 12 }
+                          : getIsConstrainedDevice()
+                            ? { opacity: 0, y: 10 }
+                            : { opacity: 0, filter: "blur(6px)", y: 12 }
                       }
                       animate={
                         prefersReduced || inView
-                          ? { opacity: 1, filter: "blur(0px)", y: 0 }
-                          : { opacity: 0, filter: "blur(6px)", y: 12 }
+                          ? getIsConstrainedDevice()
+                            ? { opacity: 1, y: 0 }
+                            : { opacity: 1, filter: "blur(0px)", y: 0 }
+                          : getIsConstrainedDevice()
+                            ? { opacity: 0, y: 10 }
+                            : { opacity: 0, filter: "blur(6px)", y: 12 }
                       }
                       transition={{
-                        duration: 0.4,
-                        delay: prefersReduced ? 0 : index * 0.08,
+                        duration: getIsConstrainedDevice() ? 0.25 : 0.4,
+                        delay: prefersReduced
+                          ? 0
+                          : index * (getIsConstrainedDevice() ? 0.03 : 0.08),
                         ease: "easeInOut",
                       }}
-                      className="inline-block"
+                      className={cn(
+                        "inline-block",
+                        index >= 4 ? "text-[#0176d3]" : "text-[#111111]"
+                      )}
                     >
                       {word}
                     </motionReact.span>
@@ -805,11 +866,11 @@ export default function ProductsShowcase() {
                 initial={prefersReduced ? false : { opacity: 0 }}
                 animate={prefersReduced || inView ? { opacity: 1 } : { opacity: 0 }}
                 transition={{ duration: 0.5, delay: prefersReduced ? 0 : 0.5 }}
-                className="text-sm sm:text-base text-zinc-500 max-w-2xl mx-auto leading-relaxed"
+                className="text-sm sm:text-base text-zinc-600 max-w-2xl mx-auto leading-relaxed"
               >
                 See how LVORA, SPACE, BEE, and connected SIEME Intelligence
-                hardware elevate daily workflows across clinics, teams, and
-                enterprises.
+                products are elevating daily workflows across clinics, teams,
+                and enterprises people daily life.
               </motionReact.p>
 
               <motionReact.div
@@ -819,7 +880,7 @@ export default function ProductsShowcase() {
               >
                 <Link
                   to="/contact#schedule-demo"
-                  className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-zinc-800 text-white px-6 py-3 text-sm font-medium transition-colors"
+                  className="inline-flex items-center justify-center rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white px-6 py-3 text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors"
                 >
                   Book a demo
                 </Link>
@@ -836,19 +897,13 @@ export default function ProductsShowcase() {
               transition={{ duration: 0.6, delay: prefersReduced ? 0 : 0.65 }}
               className="w-full"
             >
-              <AnimatedTestimonials
-                data={ECOSYSTEM_PILLAR_CARDS}
-                showStars
-                rows={2}
-                durationSeconds={38}
-                pauseOnHover
-              />
+              <VerticalMarqueeDemo items={ECOSYSTEM_MARQUEE_ITEMS} />
             </motionReact.div>
 
             <div className="mt-12 md:mt-14 text-center px-6">
               <Link
                 to="/about"
-                className="inline-flex items-center justify-center rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 px-6 py-2.5 text-xs font-medium transition-colors"
+                className="inline-flex items-center justify-center rounded-full border border-[#0a45ff]/25 bg-white hover:bg-[#0a45ff] hover:border-[#0a45ff] text-[#111111] hover:text-white px-6 py-2.5 text-xs font-semibold transition-colors"
               >
                 Explore our story
               </Link>
@@ -868,10 +923,11 @@ export default function ProductsShowcase() {
               className="text-center max-w-2xl mx-auto space-y-2 mb-12"
             >
               <h2
-                className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] leading-[1.08] text-[#111111]"
+                className="text-[clamp(2rem,4.5vw,3.5rem)] font-semibold tracking-[-0.032em] leading-[1.05] text-balance text-[#111111]"
                 style={{ fontFamily: "var(--font-sans)" }}
               >
-                We&apos;re here to make your switch swift
+                We&apos;re here to make{" "}
+                <span className="block text-[#0176d3]">your switch swift</span>
               </h2>
               <p className="text-xs sm:text-sm text-zinc-500">
                 Available for clinics, distributed teams, and enterprise deployments
@@ -893,7 +949,7 @@ export default function ProductsShowcase() {
             <div className="mt-10 text-center">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-full bg-[#111111] hover:bg-zinc-800 text-white px-7 py-3 text-xs sm:text-sm font-medium transition-colors"
+                className="inline-flex items-center justify-center rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white px-7 py-3 text-xs sm:text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors"
               >
                 Learn more
               </Link>
@@ -906,10 +962,10 @@ export default function ProductsShowcase() {
       <section className="pt-12 md:pt-16">
         <div className="px-6 sm:px-8 lg:px-12 pb-16 md:pb-20 max-w-3xl mx-auto text-center">
           <h2
-            className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[#111111]"
+            className="text-[clamp(2rem,4.5vw,3.5rem)] font-semibold tracking-[-0.032em] leading-[1.05] text-[#111111]"
             style={{ fontFamily: "var(--font-sans)" }}
           >
-            Get started in seconds.
+            Get started <span className="text-[#0176d3]">in seconds.</span>
           </h2>
           <p className="mt-3 text-sm sm:text-base text-zinc-600 max-w-xl mx-auto">
             Tell us which product you&apos;re interested in and we will respond within
@@ -944,12 +1000,12 @@ export default function ProductsShowcase() {
               value={workEmail}
               onChange={(e) => setWorkEmail(e.target.value)}
               placeholder="Work Email"
-              className="flex-1 rounded-full bg-white border border-zinc-300 focus:border-[#111111] focus:outline-none px-5 py-3 text-zinc-950 text-sm"
+              className="flex-1 rounded-full bg-white border border-zinc-300 focus:border-[#0a45ff] focus:outline-none px-5 py-3 text-zinc-950 text-sm"
             />
             <button
               type="submit"
               disabled={demoSubmitting}
-              className="rounded-full bg-[#111111] hover:bg-zinc-800 disabled:opacity-60 text-white px-7 py-3 text-sm font-medium transition-colors cursor-pointer shrink-0"
+              className="rounded-full bg-[#0a45ff] hover:bg-[#0035db] disabled:opacity-60 text-white px-7 py-3 text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors cursor-pointer shrink-0"
             >
               {demoSubmitting ? "Sending..." : "Book a Demo"}
             </button>

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { getPrefersReducedMotion } from "@/hooks/use-in-view-safe";
+import { getIsConstrainedDevice, getPrefersReducedMotion } from "@/hooks/use-in-view-safe";
 import { SIEME_LETTER_GROUPS } from "@/lib/sieme-logo-paths";
 
 export interface SiemeEntryLoaderProps {
@@ -21,6 +21,7 @@ function shouldRenderPreloaderOnBoot(forceShow: boolean): boolean {
   if (forceShow) return true;
   if (typeof window === "undefined") return false;
   if (getPrefersReducedMotion()) return false;
+  if (window.location.pathname === "/intelligence") return false;
 
   const params = new URLSearchParams(window.location.search);
   if (params.get("entry") === "1") return true;
@@ -199,8 +200,16 @@ export function SiemeEntryLoader({
         </svg>
 
         <motion.span
-          initial={{ opacity: 0, filter: "blur(6px)" }}
-          animate={{ opacity: 0.72, filter: "blur(0px)" }}
+          initial={
+            getIsConstrainedDevice()
+              ? { opacity: 0 }
+              : { opacity: 0, filter: "blur(6px)" }
+          }
+          animate={
+            getIsConstrainedDevice()
+              ? { opacity: 0.72 }
+              : { opacity: 0.72, filter: "blur(0px)" }
+          }
           transition={{ duration: 0.75, delay: 1.45, ease: [0.22, 1, 0.36, 1] }}
           className="text-[9.5px] sm:text-[10.5px] font-sans uppercase tracking-[0.42em] text-neutral-600 text-center"
         >

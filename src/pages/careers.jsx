@@ -1,57 +1,48 @@
 import { useState } from "react";
-import BorderGlow from "../components/BorderGlow";
+import { ArrowRight } from "lucide-react";
 import SeoHead from "../components/SeoHead";
 import TurnstileWidget from "../components/TurnstileWidget";
-import { RippleButton } from "../components/ui/ripple-button";
+import JobSlider from "@/components/ui/job-slider";
+import { FormDots } from "@/components/ui/contact-with-globe";
+import { Button } from "@/components/ui/button";
 import { siteConfig } from "../config/site";
 import { getStoredUtmParams } from "../lib/utm";
-
-const opportunities = [
-  { title: "Senior Frontend Engineer", team: "Web & Design Systems" },
-  { title: "Product Designer", team: "SIEME Ecosystem" },
-  { title: "Platform & SI Engineer", team: "SIEME Intelligence" },
-];
+import { submitToWeb3Forms } from "../lib/web3forms";
 
 const qualities = [
   {
+    num: "01",
     title: "Curiosity & ownership",
     description:
-      "People who ask why, take initiative, and care deeply about their craft.",
+      "People who ask why, take initiative, and hold themselves accountable to outcomes.",
   },
   {
+    num: "02",
     title: "Builder mindset",
     description:
-      "Engineers, designers, and operators who ship clean, reliable solutions.",
+      "Engineers, designers, and operators who ship resilient, precision-crafted systems.",
   },
   {
-    title: "User-First empathy",
+    num: "03",
+    title: "User-first empathy",
     description:
-      "Focused on making complex technology effortless and accessible for everyone.",
+      "Focused on making complex enterprise and consumer technology effortless for everyone.",
   },
   {
+    num: "04",
     title: "Collaborative spirit",
     description:
-      "Clear communicators who share context and elevate the teams around them.",
+      "Clear communicators who share context openly and elevate the teams around them.",
   },
 ];
 
 const experienceOptions = ["Fresher", "0-1", "2", "3", "4", "5+"];
 
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = String(reader.result || "");
-      const idx = result.indexOf(",");
-      resolve(idx >= 0 ? result.slice(idx + 1) : result);
-    };
-    reader.onerror = () => reject(new Error("Unable to read file"));
-    reader.readAsDataURL(file);
-  });
+function formatFileSizeKb(bytes) {
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 export default function Careers() {
-  const [showOpportunities, setShowOpportunities] = useState(true);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -65,13 +56,13 @@ export default function Careers() {
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleApplyRole = (roleTitle) => {
+  const handleSelectDiscipline = (roleTitle) => {
     setPosition(roleTitle);
     setSubmitted(false);
     setErrorMessage("");
     document
       .getElementById("upload-resume")
-      ?.scrollIntoView({ behavior: "smooth" });
+      ?.scrollIntoView?.({ behavior: "smooth" });
   };
 
   const handleResumeSubmit = async (e) => {
@@ -105,40 +96,40 @@ export default function Careers() {
         return;
       }
 
-      const contentBase64 = await fileToBase64(resumeFile);
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "career",
+      if (honeypot?.trim()) {
+        setSubmitted(true);
+        return;
+      }
+
+      const utm = getStoredUtmParams();
+      const roleTopic = position || "Talent Network Application";
+
+      await submitToWeb3Forms({
+        subject: `SIEME Career Application: ${roleTopic}`,
+        replyTo: email,
+        attachment: resumeFile,
+        fields: {
+          inquiry_type: "career",
           name,
           email,
           phone,
-          topic: `Career: ${position || "General Application"}`,
-          productInterest: position || "General Application",
+          topic: `Career: ${roleTopic}`,
+          role_interest: roleTopic,
           experience,
-          message: message || `Application for ${position || "SIEME Careers"}`,
-          sourceRoute: "/careers",
-          consentGiven: true,
-          turnstileToken,
-          honeypot,
-          utm: getStoredUtmParams(),
-          attachment: {
-            filename: resumeFile.name,
-            contentType: resumeFile.type || "application/pdf",
-            contentBase64,
-          },
-        }),
+          resume_filename: resumeFile.name,
+          resume_size: formatFileSizeKb(resumeFile.size),
+          message:
+            message || `Talent Network profile for ${position || "SIEME Careers"}`,
+          source_route: "/careers",
+          consent_given: true,
+          turnstile_verified: turnstileToken ? "Yes" : undefined,
+          utm_source: utm?.utm_source,
+          utm_medium: utm?.utm_medium,
+          utm_campaign: utm?.utm_campaign,
+          utm_content: utm?.utm_content,
+          utm_term: utm?.utm_term,
+        },
       });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setErrorMessage(
-          data.error ||
-          `Application submission failed. Please try again or email ${siteConfig.contact.email}.`
-        );
-        return;
-      }
 
       setSubmitted(true);
       setName("");
@@ -150,322 +141,336 @@ export default function Careers() {
       setResumeFile(null);
       const fileInput = document.getElementById("career-resume");
       if (fileInput) fileInput.value = "";
-    } catch {
+    } catch (err) {
       setErrorMessage(
-        `Application submission failed. Please try again or email ${siteConfig.contact.email}.`
+        err instanceof Error && err.message
+          ? err.message
+          : `Application submission failed. Please try again or email ${siteConfig.contact.email}.`
       );
     } finally {
       setSubmitting(false);
     }
   };
 
+  const inputClass =
+    "w-full bg-[#fafafa] border border-zinc-200 rounded-xl px-4 py-2.5 text-sm text-[#111111] placeholder:text-zinc-500 outline-none focus:bg-white focus:border-[#0a45ff] focus:ring-2 focus:ring-[#0a45ff]/12 transition-all duration-200";
+  const labelClass =
+    "block font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-zinc-600 mb-2";
+
   return (
     <>
       <SeoHead
         title="Careers"
-        description="SIEME · Careers — Build what comes next. Join us in making intelligent technology more accessible to everyone."
+        description="SIEME · Careers — Build what comes next. Explore SIEME disciplines and join our Talent Network for upcoming opportunities."
+        keywords="SIEME careers, engineering jobs, product design roles, SIEME Talent Network"
         path="/careers"
         breadcrumbs={[
           { name: "Home", path: "/" },
           { name: "Careers", path: "/careers" },
         ]}
       />
-      <div className="px-6 sm:px-8 lg:px-12 py-10 lg:py-12 space-y-12 max-w-7xl mx-auto">
-        <section className="animate-fade-in-up max-w-3xl">
-          <p className="text-xs uppercase tracking-[0.2em] text-teal-600 font-semibold">
-            SIEME · Careers
-          </p>
-          <h1 className="mt-2 text-4xl sm:text-5xl lg:text-6xl leading-[1.06] text-zinc-950 animate-text-reveal">
-            Build what comes next.
-          </h1>
-          <p className="mt-3 text-base sm:text-lg text-zinc-700 leading-relaxed animate-text-reveal-delay">
-            Join us in making intelligent technology more accessible to everyone.
-          </p>
-          <div className="mt-6">
-            <RippleButton
-              href="#upload-resume"
-              className="inline-block px-6 py-3 rounded-xl bg-blue-950 hover:bg-teal-600 text-white text-sm font-semibold transition shadow-[0_8px_24px_-6px_rgba(13,148,136,0.65)]"
+      <div className="bg-white text-zinc-950">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 py-12 md:py-16 space-y-14 md:space-y-16">
+          {/* MNC Hero Header */}
+          <section className="max-w-4xl space-y-5 animate-fade-in-up">
+            <h1
+              className="text-[clamp(2.25rem,5.2vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.032em] text-balance text-[#111111]"
+              style={{ fontFamily: "var(--font-sans)" }}
             >
-              Explore
-            </RippleButton>
-          </div>
-        </section>
+              Build what{" "}
+              <span className="text-[#0176d3]">comes next.</span>
+            </h1>
 
-        <BorderGlow borderRadius={20} edgeSensitivity={30} glowRadius={40}>
-          <section className="p-6 sm:p-8 space-y-6">
-            <div>
-              <h2 className="text-2xl sm:text-3xl text-zinc-950">
-                What we are looking for
-              </h2>
-              <div className="grid sm:grid-cols-2 gap-4 mt-4">
-                {qualities.map((quality) => (
-                  <div
-                    key={quality.title}
-                    className="rounded-xl bg-zinc-50 border border-zinc-200 p-4"
-                  >
-                    <h3 className="text-base sm:text-lg text-zinc-950">
+            <p className="text-base sm:text-xl leading-relaxed text-zinc-600 max-w-2xl font-normal tracking-[-0.01em]">
+              Join us in making intelligent software and precision hardware
+              accessible to everyone. While we have no active openings right now,
+              our Talent Network stays open year-round.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#upload-resume"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white px-6 py-3 text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-all duration-200 group"
+              >
+                <span>Join Talent Network</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </a>
+
+              <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-[#fafafa] px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-600">
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-[#0a45ff]"
+                  aria-hidden="true"
+                />
+                0 Current Openings · Future Cohorts
+              </span>
+            </div>
+          </section>
+
+          {/* JobSlider Section (Exact Layout with SIEME Palette & 0-Openings MNC Polish) */}
+          <JobSlider
+            selectedRole={position}
+            onSelectRole={handleSelectDiscipline}
+          />
+
+          {/* MNC Culture & Engineering Standards */}
+          <section className="space-y-8 pt-2">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-200 pb-6">
+              <div className="space-y-2">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0176d3]">
+                  01 // ENGINEERING &amp; DESIGN STANDARDS
+                </div>
+                <h2
+                  className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#111111] tracking-[-0.03em]"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  What defines <span className="text-[#0176d3]">SIEME talent.</span>
+                </h2>
+              </div>
+              <p className="text-sm text-zinc-600 max-w-md">
+                Across LVORA, SPACE, BEE, and SIEME Intelligence, we hire for
+                long-term craft, clarity, and systems thinking.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {qualities.map((quality) => (
+                <article
+                  key={quality.title}
+                  className="rounded-2xl border border-zinc-200 bg-white p-6 flex flex-col justify-between gap-4 hover:border-[#0a45ff]/40 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(10,69,255,0.16)] transition-all duration-300"
+                >
+                  <div className="font-mono text-xs font-semibold text-[#0176d3]">
+                    {quality.num}
+                  </div>
+                  <div className="space-y-2">
+                    <h3
+                      className="text-lg font-semibold text-[#111111] tracking-[-0.02em]"
+                      style={{ fontFamily: "var(--font-sans)" }}
+                    >
                       {quality.title}
                     </h3>
-                    <p className="mt-1 text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                    <p className="text-sm text-zinc-600 leading-relaxed">
                       {quality.description}
                     </p>
                   </div>
-                ))}
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* Talent Network / Resume Submission Form */}
+          <section
+            id="upload-resume"
+            className="rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 lg:p-10 shadow-[0_18px_40px_-24px_rgba(10,69,255,0.12)] scroll-mt-24 max-w-4xl space-y-6"
+          >
+            <div className="space-y-1.5">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0176d3]">
+                02 // SIEME TALENT NETWORK
               </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => setShowOpportunities((prev) => !prev)}
-                className="px-6 py-3 rounded-xl bg-blue-950 hover:bg-teal-600 text-white text-sm font-semibold transition cursor-pointer shadow-[0_8px_24px_-6px_rgba(13,148,136,0.65)]"
+              <h2
+                className="text-2xl sm:text-3xl font-semibold text-[#111111] tracking-[-0.025em]"
+                style={{ fontFamily: "var(--font-sans)" }}
               >
-                {showOpportunities ? "Current Openings" : "View Current Openings"}
-              </button>
+                Submit your profile
+              </h2>
+              <p className="text-sm text-zinc-600">
+                There are currently no open roles, but you can submit your details
+                and resume (PDF or DOCX) for priority consideration when new
+                positions open.
+              </p>
             </div>
 
-            {showOpportunities && (
-              <div className="pt-6 border-t border-zinc-200 grid md:grid-cols-3 gap-4">
-                {opportunities.map((role) => (
-                  <div
-                    key={role.title}
-                    className="rounded-2xl bg-zinc-50 border border-zinc-200 p-5 flex flex-col justify-between"
-                  >
-                    <div>
-                      <p className="text-xs uppercase tracking-widest text-teal-600 font-semibold">
-                        {role.team}
-                      </p>
-                      <h3 className="mt-2 text-xl text-zinc-950">
-                        {role.title}
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleApplyRole(role.title)}
-                      className="mt-4 self-start text-sm font-medium text-teal-600 hover:text-teal-700 cursor-pointer"
-                    >
-                      Apply →
-                    </button>
-                  </div>
-                ))}
+            <FormDots />
+
+            {submitted && (
+              <div
+                role="status"
+                className="rounded-xl bg-[#0a45ff]/[0.06] border border-[#0a45ff]/30 p-5 text-sm text-[#032d60] space-y-2"
+              >
+                <h3
+                  className="text-base sm:text-lg font-semibold text-[#111111]"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
+                  Application Submitted Successfully!
+                </h3>
+                <p>Thank you for your interest in joining our team.</p>
+                <p>
+                  Your profile has been added to our Talent Network. Our
+                  recruitment team will reach out when an upcoming role aligns
+                  with your background.
+                </p>
               </div>
             )}
-          </section>
-        </BorderGlow>
 
-        {/* Application Form */}
-        <section
-          id="upload-resume"
-          className="glass-card rounded-2xl p-6 sm:p-8 scroll-mt-20 max-w-4xl"
-        >
-          <p className="text-xs uppercase tracking-[0.2em] text-teal-600 font-semibold">
-            SIEME · Careers
-          </p>
-          <h2 className="mt-2 text-2xl sm:text-3xl text-zinc-950">
-            Application form
-          </h2>
-          <p className="mt-1 text-sm text-zinc-600">
-            Submit your details and upload your resume (PDF or DOCX).
-          </p>
-
-          {submitted && (
-            <div
-              role="status"
-              className="mt-5 rounded-xl bg-teal-50 border border-teal-300 p-5 text-sm text-teal-900 space-y-2"
-            >
-              <h3 className="font-sans text-base sm:text-lg font-semibold text-teal-950">
-                Application Submitted Successfully!
-              </h3>
-              <p>Thank you for your interest in joining our team.</p>
-              <p>
-                Your application has been received. Our recruitment team will
-                review your profile and contact you if your qualifications match
-                the position requirements.
-              </p>
-              <p>
-                Thank you for considering us as your next career destination.
-              </p>
-            </div>
-          )}
-
-          {errorMessage && (
-            <div
-              role="alert"
-              className="mt-5 rounded-xl bg-red-50 border border-red-300 p-4 text-sm text-red-900"
-            >
-              {errorMessage}
-            </div>
-          )}
-
-          <form onSubmit={handleResumeSubmit} className="mt-6 space-y-5">
-            <input
-              type="text"
-              name="honeypot"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              className="hidden"
-            />
-
-            {/* Row 1: Full Name & Email Address */}
-            <div className="grid sm:grid-cols-2 gap-5 items-start">
-              <div>
-                <label
-                  htmlFor="career-name"
-                  className="block text-xs uppercase tracking-wider text-zinc-600 font-semibold mb-2"
-                >
-                  Full Name <span className="text-teal-600">*</span>
-                </label>
-                <input
-                  id="career-name"
-                  name="user_name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Full Name"
-                  className="w-full rounded-xl bg-white border border-zinc-300 focus:border-teal-600 px-4 py-3 text-sm text-zinc-950"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="career-email"
-                  className="block text-xs uppercase tracking-wider text-zinc-600 font-semibold mb-2"
-                >
-                  Email Address <span className="text-teal-600">*</span>
-                </label>
-                <input
-                  id="career-email"
-                  name="user_email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email Address"
-                  className="w-full rounded-xl bg-white border border-zinc-300 focus:border-teal-600 px-4 py-3 text-sm text-zinc-950"
-                />
-              </div>
-            </div>
-
-            {/* Row 2: Phone Number & Position Applying For */}
-            <div className="grid sm:grid-cols-2 gap-5 items-start">
-              <div>
-                <label
-                  htmlFor="career-phone"
-                  className="block text-xs uppercase tracking-wider text-zinc-600 font-semibold mb-2"
-                >
-                  Phone Number <span className="text-teal-600">*</span>
-                </label>
-                <input
-                  id="career-phone"
-                  name="phone"
-                  type="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Phone Number"
-                  className="w-full rounded-xl bg-white border border-zinc-300 focus:border-teal-600 px-4 py-3 text-sm text-zinc-950"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="career-position"
-                  className="block text-xs uppercase tracking-wider text-zinc-600 font-semibold mb-2"
-                >
-                  Position Applying For <span className="text-teal-600">*</span>
-                </label>
-                <input
-                  id="career-position"
-                  name="position"
-                  type="text"
-                  required
-                  value={position}
-                  onChange={(e) => setPosition(e.target.value)}
-                  placeholder="Position Applying For"
-                  className="w-full rounded-xl bg-white border border-zinc-300 focus:border-teal-600 px-4 py-3 text-sm text-zinc-950"
-                />
-              </div>
-            </div>
-
-            {/* Row 3: Experience Dropdown & Resume Upload */}
-            <div className="grid sm:grid-cols-2 gap-5 items-start">
-              <div>
-                <label
-                  htmlFor="career-experience"
-                  className="block text-xs uppercase tracking-wider text-zinc-600 font-semibold mb-2"
-                >
-                  Experience <span className="text-teal-600">*</span>
-                </label>
-                <select
-                  id="career-experience"
-                  name="experience"
-                  required
-                  value={experience}
-                  onChange={(e) => setExperience(e.target.value)}
-                  className="w-full rounded-xl bg-white border border-zinc-300 focus:border-teal-600 px-4 py-3 text-sm text-zinc-950"
-                >
-                  {experienceOptions.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt === "Fresher" ? "Fresher" : `${opt} years`}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="career-resume"
-                  className="block text-xs uppercase tracking-wider text-zinc-600 font-semibold mb-2"
-                >
-                  Resume Upload (PDF/DOCX, max 5 MB){" "}
-                  <span className="text-teal-600">*</span>
-                </label>
-                <input
-                  id="career-resume"
-                  name="resume"
-                  type="file"
-                  required
-                  accept=".pdf,.doc,.docx"
-                  onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
-                  className="w-full rounded-xl bg-white border border-zinc-300 focus:border-teal-600 px-4 py-2.5 text-sm text-zinc-950 file:mr-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Row 4: Cover Message */}
-            <div>
-              <label
-                htmlFor="career-message"
-                className="block text-xs uppercase tracking-wider text-zinc-600 font-semibold mb-2"
+            {errorMessage && (
+              <div
+                role="alert"
+                className="rounded-xl bg-red-50 border border-red-300 p-4 text-sm text-red-900"
               >
-                Cover Message
-              </label>
-              <textarea
-                id="career-message"
-                name="message"
-                rows={4}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell us about your experience and why you'd like to join SIEME..."
-                className="w-full rounded-xl bg-white border border-zinc-300 focus:border-teal-600 px-4 py-3 text-sm text-zinc-950 resize-y"
+                {errorMessage}
+              </div>
+            )}
+
+            <form onSubmit={handleResumeSubmit} className="space-y-5">
+              <input
+                type="text"
+                name="honeypot"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
               />
-            </div>
 
-            <TurnstileWidget onVerify={setTurnstileToken} />
+              {/* Row 1: Full Name & Email Address */}
+              <div className="grid sm:grid-cols-2 gap-4 items-start">
+                <div>
+                  <label htmlFor="career-name" className={labelClass}>
+                    Full Name <span className="text-[#0a45ff]">*</span>
+                  </label>
+                  <input
+                    id="career-name"
+                    name="user_name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your full name"
+                    className={inputClass}
+                  />
+                </div>
 
-            <RippleButton
-              type="submit"
-              disabled={submitting}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-950 hover:bg-teal-600 disabled:opacity-60 text-white font-semibold text-sm transition cursor-pointer shadow-[0_10px_28px_-6px_rgba(13,148,136,0.65)]"
-            >
-              {submitting ? "Submitting..." : "Submit Application"}
-            </RippleButton>
-          </form>
-        </section>
+                <div>
+                  <label htmlFor="career-email" className={labelClass}>
+                    Email Address <span className="text-[#0a45ff]">*</span>
+                  </label>
+                  <input
+                    id="career-email"
+                    name="user_email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@domain.com"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              {/* Row 2: Phone Number & Discipline / Role of Interest */}
+              <div className="grid sm:grid-cols-2 gap-4 items-start">
+                <div>
+                  <label htmlFor="career-phone" className={labelClass}>
+                    Phone Number <span className="text-[#0a45ff]">*</span>
+                  </label>
+                  <input
+                    id="career-phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="Your phone number"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="career-position" className={labelClass}>
+                    Discipline of Interest{" "}
+                    <span className="text-[#0a45ff]">*</span>
+                  </label>
+                  <input
+                    id="career-position"
+                    name="position"
+                    type="text"
+                    required
+                    value={position}
+                    onChange={(e) => setPosition(e.target.value)}
+                    placeholder="Select above or enter discipline"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              {/* Row 3: Experience Dropdown & Resume Upload */}
+              <div className="grid sm:grid-cols-2 gap-4 items-start">
+                <div>
+                  <label htmlFor="career-experience" className={labelClass}>
+                    Experience <span className="text-[#0a45ff]">*</span>
+                  </label>
+                  <select
+                    id="career-experience"
+                    name="experience"
+                    required
+                    value={experience}
+                    onChange={(e) => setExperience(e.target.value)}
+                    className={inputClass}
+                  >
+                    {experienceOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt === "Fresher" ? "Fresher" : `${opt} years`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="career-resume" className={labelClass}>
+                    Resume Upload (PDF/DOCX, max 5 MB){" "}
+                    <span className="text-[#0a45ff]">*</span>
+                  </label>
+                  <input
+                    id="career-resume"
+                    name="resume"
+                    type="file"
+                    required
+                    accept=".pdf,.doc,.docx"
+                    onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
+                    className="w-full rounded-xl bg-[#fafafa] border border-zinc-200 focus:bg-white focus:border-[#0a45ff] px-4 py-2 text-sm text-[#111111] file:mr-4 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#0a45ff]/[0.08] file:text-[#0176d3] hover:file:bg-[#0a45ff]/15 cursor-pointer transition-all duration-200"
+                  />
+                </div>
+              </div>
+
+              {/* Row 4: Cover Message */}
+              <div>
+                <label htmlFor="career-message" className={labelClass}>
+                  Cover Note
+                </label>
+                <textarea
+                  id="career-message"
+                  name="message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share a brief overview of your background, portfolio, or projects..."
+                  className={`${inputClass} py-3 resize-y`}
+                />
+              </div>
+
+              <TurnstileWidget onVerify={setTurnstileToken} />
+
+              <div className="pt-1">
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full sm:w-auto h-11 px-7 rounded-full font-semibold text-sm bg-[#0a45ff] hover:bg-[#0035db] disabled:opacity-60 text-white shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-all duration-200 group cursor-pointer gap-2"
+                >
+                  <span>
+                    {submitting ? "Submitting..." : "Submit to Talent Network"}
+                  </span>
+                  <ArrowRight
+                    className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Button>
+              </div>
+            </form>
+          </section>
+        </div>
       </div>
     </>
   );

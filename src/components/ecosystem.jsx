@@ -32,7 +32,7 @@ export default function Ecosystem() {
         </div>
 
         <div className="bg-zinc-900 rounded-3xl p-10">
-          AI
+          INTELLIGENCE
         </div>
 
       </div>

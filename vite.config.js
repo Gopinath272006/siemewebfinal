@@ -37,4 +37,29 @@ export default defineConfig({
       "@": path.resolve(process.cwd(), "src"),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: "motion-vendor",
+              test: /node_modules[\\/](framer-motion|motion|motion-dom|motion-utils)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: "d3-vendor",
+              test: /node_modules[\\/](d3|d3-.*|topojson-client|world-atlas)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
 });

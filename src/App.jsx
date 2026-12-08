@@ -5,11 +5,15 @@ import Footer from "./components/footer";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ConsentManager from "./components/ConsentManager";
 import SiemeEntryLoader from "./components/ui/sieme-entry-loader";
+import IntelligenceEntryLoader from "./components/ui/intelligence-entry-loader";
 import { siteConfig } from "./config/site";
+import { getIsConstrainedDevice } from "./hooks/use-in-view-safe";
 import { captureUtmParams } from "./lib/utm";
 import Home from "./pages/home";
 
 const Products = lazy(() => import("./pages/product"));
+const ProductPage = lazy(() => import("./pages/product-page"));
+const ProductDetailPage = lazy(() => import("./pages/product-detail"));
 const Intelligence = lazy(() => import("./pages/intelligence"));
 const About = lazy(() => import("./pages/about"));
 const Careers = lazy(() => import("./pages/careers"));
@@ -35,6 +39,16 @@ const ShippingPolicy = lazy(() =>
   import("./pages/legal").then((m) => ({ default: m.ShippingPolicy }))
 );
 
+function EntryLoaders() {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <SiemeEntryLoader />
+      {pathname === "/intelligence" && <IntelligenceEntryLoader />}
+    </>
+  );
+}
+
 function ScrollAndUtmHandler() {
   const { pathname, hash, search } = useLocation();
 
@@ -57,20 +71,24 @@ function ScrollAndUtmHandler() {
 }
 
 function App() {
+  const isConstrained = getIsConstrainedDevice();
+
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <SiemeEntryLoader />
+        <EntryLoaders />
         <ScrollAndUtmHandler />
         <div className="relative min-h-screen bg-white text-zinc-950 flex flex-col overflow-x-clip">
-          {/* Subtle ambient navy + teal glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 overflow-hidden z-0"
-          >
-            <div className="absolute -top-48 left-1/3 h-[520px] w-[520px] rounded-full bg-teal-500/10 blur-[140px]" />
-            <div className="absolute bottom-0 right-1/4 h-[420px] w-[420px] rounded-full bg-blue-900/10 blur-[140px]" />
-          </div>
+          {/* Subtle ambient navy + teal glow (skipped on constrained GPUs) */}
+          {!isConstrained && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+            >
+              <div className="absolute -top-48 left-1/3 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(20,184,166,0.10)_0%,transparent_68%)]" />
+              <div className="absolute bottom-0 right-1/4 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(30,58,138,0.10)_0%,transparent_68%)]" />
+            </div>
+          )}
 
           <Navbar />
 
@@ -80,7 +98,10 @@ function App() {
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/business-solutions" element={<Products />} />
-                  <Route path="/products" element={<Products />} />
+                  <Route path="/product" element={<ProductPage />} />
+                  <Route path="/product/:slug" element={<ProductDetailPage />} />
+                  <Route path="/products" element={<ProductPage />} />
+                  <Route path="/products/:slug" element={<ProductDetailPage />} />
                   <Route path="/intelligence" element={<Intelligence />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/careers" element={<Careers />} />

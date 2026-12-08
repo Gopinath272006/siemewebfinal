@@ -7,6 +7,10 @@ test.describe("SIEME Website E2E & Accessibility", () => {
   const routes = [
     "/",
     "/business-solutions",
+    "/product",
+    "/product/watch",
+    "/product/audio",
+    "/product/drive",
     "/intelligence",
     "/products",
     "/about",
@@ -43,14 +47,14 @@ test.describe("SIEME Website E2E & Accessibility", () => {
     await expect(acceptBtn).toBeHidden();
   });
 
-  test("Contact form submits to /api/contact and handles success and failure states", async ({ page }) => {
-    await page.route("**/api/contact", async (route) => {
+  test("Contact form submits to Web3Forms and handles success state", async ({ page }) => {
+    await page.route("https://api.web3forms.com/submit", async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
-          ok: true,
-          message: "Thank you! Your request has been submitted. A SIEME specialist will reach out shortly.",
+          success: true,
+          message: "Form Submitted Successfully",
         }),
       });
     });
@@ -103,6 +107,7 @@ test.describe("SIEME Website E2E & Accessibility", () => {
     const checkRoutes = [
       "/",
       "/business-solutions",
+      "/product",
       "/intelligence",
       "/about",
       "/careers",

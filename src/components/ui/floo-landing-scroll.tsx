@@ -24,6 +24,7 @@ import {
   Watch,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getIsConstrainedDevice } from "@/hooks/use-in-view-safe";
 
 /**
  * Props for the SIEME landing scroll-storytelling component.
@@ -129,11 +130,11 @@ const TABS: TabItem[] = [
     ctaTo: "/contact?topic=Web%20%26%20App%20Development#schedule-demo",
   },
   {
-    id: "sieme-ai",
-    label: "SIEME AI",
+    id: "sieme-intelligence",
+    label: "SIEME SI",
     sublabel: "Personal & ERP",
     eyebrow: "04 // CONTEXTUAL INTELLIGENCE",
-    heading: "SIEME AI",
+    heading: "SIEME Intelligence",
     description:
       "Personal and enterprise intelligence woven across Watch, Audio, Drive, and cloud workflows — quiet, fast, and context-aware.",
     stackTags: ["BEE SI Engine", "LVORA SI Core", "Private Context"],
@@ -142,36 +143,37 @@ const TABS: TabItem[] = [
       { label: "Data Isolation", value: "Tenant-Scoped" },
       { label: "Orchestration", value: "Multi-Modal" },
     ],
-    ctaLabel: "Book AI demo",
+    ctaLabel: "Book SI demo",
     ctaTo: "/contact?topic=SIEME%20Intelligence#schedule-demo",
   },
 ];
 
 const ECOSYSTEM_TILES = [
   { name: "SIEME Watch", meta: "Health & Fitness", Icon: Watch },
-  { name: "SIEME Audio", meta: "Spatial & Voice AI", Icon: Headphones },
+  { name: "SIEME Audio", meta: "Spatial & Voice Core", Icon: Headphones },
   { name: "SIEME Drive", meta: "Connected Mobility", Icon: Car },
-  { name: "SIEME AI", meta: "Personal Core", Icon: Sparkles },
+  { name: "SIEME Intelligence", meta: "Personal Core", Icon: Sparkles },
   { name: "Web & Apps", meta: "Custom Studio", Icon: Code2 },
   { name: "Enterprise SaaS", meta: "LVORA · SPACE · BEE", Icon: Layers },
 ] as const;
 
 const COMPONENT_CSS = `
 .fld {
-  --ink: #141414;
-  --btn: #1e1e1e;
+  --ink: #111111;
+  --btn: #0a45ff;
+  --btn-hover: #0035db;
   --olive: #94a3b8;
-  --olive-d: #141414;
-  --green: #3b5bdb;
-  --red: #9b4a4a;
-  --blue: #3b63d1;
-  --blue-bg: #eef3fd;
-  --claude: #d97757;
+  --olive-d: #0a45ff;
+  --green: #0176d3;
+  --red: #032d60;
+  --blue: #0a45ff;
+  --blue-bg: #eef4ff;
+  --sieme-accent: #0a45ff;
   font-family: "Inter", system-ui, -apple-system, sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.01em;
-  background: #fdfdfd;
+  background: #ffffff;
 }
 .fld * {
   box-sizing: border-box;
@@ -203,7 +205,7 @@ const COMPONENT_CSS = `
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  background: #fdfdfd;
+  background: #ffffff;
   z-index: 2;
 }
 .fld-container .fld-stage-outer {
@@ -219,10 +221,9 @@ const COMPONENT_CSS = `
   overflow: hidden;
 }
 .fld .serif {
-  font-family: "Newsreader Variable", "Newsreader", "Times New Roman", serif;
-  font-variation-settings: "opsz" 72;
-  font-weight: 450;
-  letter-spacing: -0.05em;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.032em;
 }
 .fld .mono {
   font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -374,14 +375,14 @@ const COMPONENT_CSS = `
   transition: background 0.2s;
 }
 .fld .pb:hover {
-  background: #f3f3ef;
+  background: #f4f7ff;
 }
 .fld .pb.on {
-  background: #1b1b1b;
+  background: #0a45ff;
   color: #fff;
 }
 .fld .pb.soft {
-  background: #f6f6f1;
+  background: #f4f7ff;
 }
 .fld .wl {
   position: absolute;
@@ -422,7 +423,7 @@ const COMPONENT_CSS = `
 .fld .badge .mk {
   width: 14px;
   height: 14px;
-  background: var(--claude);
+  background: var(--sieme-accent);
   color: #fff;
   display: grid;
   place-items: center;
@@ -449,17 +450,24 @@ const COMPONENT_CSS = `
   right: 0;
   margin: 0 auto;
   top: 496px;
-  width: 158px;
-  height: 58px;
-  border-radius: 9px;
+  width: 168px;
+  height: 54px;
+  border-radius: 9999px;
   background: var(--btn);
   color: #fff;
   display: grid;
   place-items: center;
   font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -8px rgba(10, 69, 255, 0.45);
   z-index: 4;
   cursor: pointer;
   text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+.fld .cta:hover {
+  background: var(--btn-hover);
+  transform: translateY(-1px);
 }
 .fld .h2 {
   position: absolute;
@@ -716,7 +724,7 @@ const COMPONENT_CSS = `
   height: 19px;
   padding: 0 7px;
   border-radius: 6px;
-  background: var(--claude);
+  background: var(--sieme-accent);
   color: #fff;
   font-size: 9.5px;
   font-weight: 500;
@@ -843,8 +851,9 @@ const COMPONENT_CSS = `
 .fld .copy-eyebrow {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: #5273bd;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #0176d3;
   margin-bottom: 12px;
 }
 .fld .copy h3 {
@@ -883,27 +892,28 @@ const COMPONENT_CSS = `
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #3b63d1;
+  background: #0a45ff;
 }
 .fld .copy-cta {
   margin-top: 26px;
   width: fit-content;
-  height: 52px;
-  padding: 0 28px;
-  border-radius: 9px;
+  height: 48px;
+  padding: 0 26px;
+  border-radius: 9999px;
   background: var(--btn);
   color: #fff;
   display: inline-grid;
   place-items: center;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
+  box-shadow: 0 10px 24px -8px rgba(10, 69, 255, 0.45);
   transition: background 0.2s, transform 0.2s;
 }
 .fld .copy-cta:hover {
-  background: #111;
+  background: var(--btn-hover);
   transform: translateY(-1px);
 }
 .fld .copy-specs {
@@ -953,9 +963,9 @@ const COMPONENT_CSS = `
   top: 0;
   height: 601px;
   background:
-    radial-gradient(62% 52% at 82% 14%, rgba(59, 130, 246, 0.24) 0%, transparent 70%),
-    radial-gradient(56% 50% at 18% 88%, rgba(99, 102, 241, 0.18) 0%, transparent 72%),
-    linear-gradient(160deg, #0b101b 0%, #090d16 58%, #0e1526 100%);
+    radial-gradient(62% 52% at 82% 14%, rgba(10, 69, 255, 0.34) 0%, transparent 70%),
+    radial-gradient(56% 50% at 18% 88%, rgba(1, 118, 211, 0.24) 0%, transparent 72%),
+    linear-gradient(160deg, #040a26 0%, #071547 58%, #030b2e 100%);
 }
 .fld .tech-grid-layer {
   position: absolute;
@@ -1068,6 +1078,10 @@ const COMPONENT_CSS = `
   z-index: 2;
   box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.55);
 }
+.fld.fld-constrained .pic-tele-card,
+.fld.fld-constrained .glass {
+  backdrop-filter: none;
+}
 .fld .glass-modules {
   position: absolute;
   left: 20px;
@@ -1095,7 +1109,7 @@ const COMPONENT_CSS = `
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #0a45ff;
   display: inline-block;
 }
 .fld .glass-mod small {
@@ -1127,7 +1141,7 @@ const COMPONENT_CSS = `
   color: #161616;
 }
 .fld .ch span.on {
-  background: #1b1b1b;
+  background: #0a45ff;
   color: #fff;
 }
 .fld .gav {
@@ -1203,11 +1217,11 @@ const COMPONENT_CSS = `
   top: 316px;
   width: 1.5px;
   height: 35px;
-  background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(243, 205, 180, 0.92));
+  background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(10, 69, 255, 0.85));
   z-index: 2;
   transform-origin: 50% 0;
 }
-.fld .ai {
+.fld .si-hub {
   position: absolute;
   left: 0;
   right: 0;
@@ -1217,10 +1231,10 @@ const COMPONENT_CSS = `
   height: 53px;
   border-radius: 11px;
   padding: 2px;
-  background: linear-gradient(90deg, #b9cdf5, #f3cdb4);
+  background: linear-gradient(90deg, #0a45ff, #0176d3);
   z-index: 2;
 }
-.fld .ai-box {
+.fld .si-hub-box {
   height: 100%;
   border-radius: 9px;
   background: #fff;
@@ -1229,15 +1243,15 @@ const COMPONENT_CSS = `
   justify-content: center;
   gap: 16px;
 }
-.fld .ai-box span {
+.fld .si-hub-box span {
   width: 34px;
   height: 34px;
   display: grid;
   place-items: center;
   color: #151515;
 }
-.fld .ai-box span.cl {
-  color: var(--claude);
+.fld .si-hub-box span.cl {
+  color: var(--sieme-accent);
 }
 `;
 
@@ -1262,20 +1276,25 @@ function applyBlurMotion(
   k: number,
   maxBlur: number,
   dy = 0,
-  opacityScale = 1
+  opacityScale = 1,
+  skipBlur = false
 ) {
   if (!el) return;
   el.style.opacity = (k * opacityScale).toFixed(3);
-  el.style.filter = `blur(${((1 - k) * maxBlur).toFixed(2)}px)`;
+  if (!skipBlur) {
+    el.style.filter = `blur(${((1 - k) * maxBlur).toFixed(2)}px)`;
+  }
   el.style.transform = `translateY(${((1 - k) * 10 + dy).toFixed(2)}px)`;
 }
 
-function applyLineReveal(el: HTMLElement | null, k: number) {
+function applyLineReveal(el: HTMLElement | null, k: number, skipBlur = false) {
   if (!el) return;
   el.style.opacity = k.toFixed(3);
   el.style.maxHeight = `${(k * 40).toFixed(1)}px`;
   el.style.marginTop = el.previousElementSibling ? `${(k * 12).toFixed(1)}px` : "0";
-  el.style.filter = `blur(${((1 - k) * 4).toFixed(2)}px)`;
+  if (!skipBlur) {
+    el.style.filter = `blur(${((1 - k) * 4).toFixed(2)}px)`;
+  }
 }
 
 function SmartLink({
@@ -1354,13 +1373,14 @@ export function FlooLandingScroll({
   const gfs2Ref = useRef<HTMLParagraphElement>(null);
   const intRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wireRef = useRef<HTMLDivElement>(null);
-  const aiRef = useRef<HTMLDivElement>(null);
+  const siHubRef = useRef<HTMLDivElement>(null);
   const telemetryRef = useRef<HTMLDivElement>(null);
   const manualRightRef = useRef<HTMLDivElement>(null);
 
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth < 768 : false
   );
+  const isConstrained = getIsConstrainedDevice();
   const [mobileTab, setMobileTab] = useState<number>(0);
   const [manualTab, setManualTab] = useState<number | null>(null);
   const manualTabRef = useRef<number | null>(null);
@@ -1513,7 +1533,7 @@ export function FlooLandingScroll({
       const gfound = gfoundRef.current;
       const spin2 = spin2Ref.current;
       const wire = wireRef.current;
-      const ai = aiRef.current;
+      const siHub = siHubRef.current;
       const bar0 = bar0Ref.current;
       const bar1 = bar1Ref.current;
       const bar2 = bar2Ref.current;
@@ -1536,14 +1556,14 @@ export function FlooLandingScroll({
         logo.style.transform = `scale(${(0.86 + 0.14 * easeOutCubic(progress(t, 0.72, 1.15))).toFixed(3)})`;
       }
 
-      // 2. Scroll 1: copy lifts away, card climbs out of horizon while AI agent replies
+      // 2. Scroll 1: copy lifts away, card climbs out of horizon while SIEME agent replies
       const out = 1 - easeInOutCubic(progress(s, 0.015, 0.1));
       const lift = -110 * easeInOutCubic(progress(s, 0, 0.12));
-      applyBlurMotion(badgeRef.current, easeOutCubic(progress(t, 0.95, 1.3)), 14, lift * 1.2, out);
-      applyBlurMotion(h1Line0Ref.current, easeOutCubic(progress(t, 1.1, 1.65)), 14, lift, out);
-      applyBlurMotion(h1Line1Ref.current, easeOutCubic(progress(t, 1.32, 1.87)), 14, lift * 0.9, out);
-      applyBlurMotion(h1Line2Ref.current, easeOutCubic(progress(t, 1.55, 2.1)), 14, lift * 0.8, out);
-      applyBlurMotion(ctaRef.current, easeOutCubic(progress(t, 1.85, 2.25)), 14, lift * 0.7, out);
+      applyBlurMotion(badgeRef.current, easeOutCubic(progress(t, 0.95, 1.3)), 14, lift * 1.2, out, isConstrained);
+      applyBlurMotion(h1Line0Ref.current, easeOutCubic(progress(t, 1.1, 1.65)), 14, lift, out, isConstrained);
+      applyBlurMotion(h1Line1Ref.current, easeOutCubic(progress(t, 1.32, 1.87)), 14, lift * 0.9, out, isConstrained);
+      applyBlurMotion(h1Line2Ref.current, easeOutCubic(progress(t, 1.55, 2.1)), 14, lift * 0.8, out, isConstrained);
+      applyBlurMotion(ctaRef.current, easeOutCubic(progress(t, 1.85, 2.25)), 14, lift * 0.7, out, isConstrained);
 
       const up = easeOutCubic(progress(t, 1.3, 2.05));
       const climb = easeInOutCubic(progress(s, 0.02, 0.13));
@@ -1555,8 +1575,8 @@ export function FlooLandingScroll({
       if (scene) {
         scene.style.transform = `scale(${(1 + 0.045 * climb * (1 - collapse)).toFixed(4)})`;
       }
-      applyLineReveal(fps1Ref.current, easeOutCubic(progress(s, 0.07, 0.1)));
-      applyLineReveal(fps2Ref.current, easeOutCubic(progress(s, 0.1, 0.13)));
+      applyLineReveal(fps1Ref.current, easeOutCubic(progress(s, 0.07, 0.1)), isConstrained);
+      applyLineReveal(fps2Ref.current, easeOutCubic(progress(s, 0.1, 0.13)), isConstrained);
       if (spin) {
         spin.style.transform = `rotate(${(s * 2400).toFixed(0)}deg)`;
       }
@@ -1574,13 +1594,15 @@ export function FlooLandingScroll({
       if (h2) {
         h2.style.opacity = s > 0.27 ? "1" : "0";
       }
-      applyBlurMotion(h2Line0Ref.current, easeOutCubic(progress(s, 0.28, 0.33)), 14);
-      applyBlurMotion(h2Line1Ref.current, easeOutCubic(progress(s, 0.3, 0.35)), 14);
+      applyBlurMotion(h2Line0Ref.current, easeOutCubic(progress(s, 0.28, 0.33)), 14, 0, 1, isConstrained);
+      applyBlurMotion(h2Line1Ref.current, easeOutCubic(progress(s, 0.3, 0.35)), 14, 0, 1, isConstrained);
 
       const pk = easeOutCubic(progress(s, 0.32, 0.4));
       if (pic) {
         pic.style.opacity = pk.toFixed(3);
-        pic.style.filter = `blur(${((1 - pk) * 10).toFixed(2)}px) brightness(${(1 + (1 - pk) * 0.25).toFixed(3)})`;
+        if (!isConstrained) {
+          pic.style.filter = `blur(${((1 - pk) * 10).toFixed(2)}px) brightness(${(1 + (1 - pk) * 0.25).toFixed(3)})`;
+        }
       }
       if (panel) {
         panel.style.opacity = pk.toFixed(3);
@@ -1599,13 +1621,17 @@ export function FlooLandingScroll({
         copyA.style.opacity = isManualDetail ? "0" : (ak * (1 - sw)).toFixed(3);
         copyA.style.pointerEvents = !isManualDetail && sw <= 0.5 ? "auto" : "none";
         copyA.style.transform = `translateY(${((1 - ak) * 10 - sw * 14).toFixed(1)}px)`;
-        copyA.style.filter = `blur(${((1 - ak) * 6 + sw * 8).toFixed(2)}px)`;
+        if (!isConstrained) {
+          copyA.style.filter = `blur(${((1 - ak) * 6 + sw * 8).toFixed(2)}px)`;
+        }
       }
       if (copyB) {
         copyB.style.opacity = isManualDetail ? "0" : sw.toFixed(3);
         copyB.style.pointerEvents = !isManualDetail && sw > 0.5 ? "auto" : "none";
         copyB.style.transform = `translateY(${((1 - sw) * 14).toFixed(1)}px)`;
-        copyB.style.filter = `blur(${((1 - sw) * 8).toFixed(2)}px)`;
+        if (!isConstrained) {
+          copyB.style.filter = `blur(${((1 - sw) * 8).toFixed(2)}px)`;
+        }
       }
       if (copyManual) {
         copyManual.style.opacity = isManualDetail ? "1" : "0";
@@ -1625,21 +1651,23 @@ export function FlooLandingScroll({
       if (glass) {
         glass.style.opacity = (gk * go).toFixed(3);
         glass.style.transform = `translateY(${((1 - gk) * 14).toFixed(1)}px) scale(${(0.97 + gk * 0.03 - sw * 0.03).toFixed(4)})`;
-        glass.style.filter = `blur(${((1 - gk) * 6 + sw * 8).toFixed(2)}px)`;
+        if (!isConstrained) {
+          glass.style.filter = `blur(${((1 - gk) * 6 + sw * 8).toFixed(2)}px)`;
+        }
       }
       if (telemetry) {
         telemetry.style.opacity = (gk * go).toFixed(3);
         telemetry.style.transform = `translateY(${((1 - gk) * 12).toFixed(1)}px)`;
       }
-      applyBlurMotion(gmsgRef.current, easeOutCubic(progress(s, 0.34, 0.41)), 6, -2);
-      applyBlurMotion(glookRef.current, easeOutCubic(progress(s, 0.38, 0.44)), 6, -4);
+      applyBlurMotion(gmsgRef.current, easeOutCubic(progress(s, 0.34, 0.41)), 6, -2, 1, isConstrained);
+      applyBlurMotion(glookRef.current, easeOutCubic(progress(s, 0.38, 0.44)), 6, -4, 1, isConstrained);
       const fk = easeOutCubic(progress(s, 0.42, 0.48));
       if (gfound) {
         gfound.style.opacity = fk.toFixed(3);
         gfound.style.transform = `translateY(${((1 - fk) * 8).toFixed(1)}px)`;
       }
-      applyLineReveal(gfs1Ref.current, easeOutCubic(progress(s, 0.39, 0.44)));
-      applyLineReveal(gfs2Ref.current, easeOutCubic(progress(s, 0.42, 0.47)));
+      applyLineReveal(gfs1Ref.current, easeOutCubic(progress(s, 0.39, 0.44)), isConstrained);
+      applyLineReveal(gfs2Ref.current, easeOutCubic(progress(s, 0.42, 0.47)), isConstrained);
       if (spin2) {
         spin2.style.transform = `rotate(${(s * 2400).toFixed(0)}deg)`;
       }
@@ -1651,7 +1679,9 @@ export function FlooLandingScroll({
           : easeOutCubic(progress(s, SPLIT_PROGRESS + 0.01 + i * 0.016, SPLIT_PROGRESS + 0.07 + i * 0.016));
         el.style.opacity = k.toFixed(3);
         el.style.transform = `translateY(${((1 - k) * 14).toFixed(1)}px) scale(${(0.96 + k * 0.04).toFixed(4)})`;
-        el.style.filter = `blur(${((1 - k) * 6).toFixed(2)}px)`;
+        if (!isConstrained) {
+          el.style.filter = `blur(${((1 - k) * 6).toFixed(2)}px)`;
+        }
       });
 
       const wk = isManualDetail ? 0 : easeOutCubic(progress(s, 0.82, 0.88));
@@ -1660,10 +1690,12 @@ export function FlooLandingScroll({
         wire.style.transform = `scaleY(${wk.toFixed(3)})`;
       }
       const mk = isManualDetail ? 0 : easeOutCubic(progress(s, 0.85, 0.92));
-      if (ai) {
-        ai.style.opacity = mk.toFixed(3);
-        ai.style.transform = `translateY(${((1 - mk) * 10).toFixed(1)}px)`;
-        ai.style.filter = `blur(${((1 - mk) * 6).toFixed(2)}px)`;
+      if (siHub) {
+        siHub.style.opacity = mk.toFixed(3);
+        siHub.style.transform = `translateY(${((1 - mk) * 10).toFixed(1)}px)`;
+        if (!isConstrained) {
+          siHub.style.filter = `blur(${((1 - mk) * 6).toFixed(2)}px)`;
+        }
       }
 
       if (manualRight) {
@@ -1719,13 +1751,22 @@ export function FlooLandingScroll({
     let targetS = getScrollMetrics().progress;
     let currentS = targetS;
     let rafId = 0;
+    let lastDrawTime = 0;
+    const minFrameMs = isConstrained ? 32 : 0;
+    const lerpFactor = isConstrained ? 0.24 : 0.12;
 
     const tick = (now: number) => {
+      if (minFrameMs > 0 && now - lastDrawTime < minFrameMs) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastDrawTime = now;
+
       syncPinPosition();
       const elapsed = (now - startTime) / 1000;
       targetS = getScrollMetrics().progress;
       scrollProgressRef.current = targetS;
-      currentS += (targetS - currentS) * 0.12;
+      currentS += (targetS - currentS) * lerpFactor;
       if (Math.abs(targetS - currentS) < 0.0003) currentS = targetS;
 
       renderFrame(elapsed, currentS);
@@ -1773,7 +1814,7 @@ export function FlooLandingScroll({
       stageOuter.style.left = "";
       stageOuter.style.right = "";
     };
-  }, [getScrollMetrics, headerOffset, isMobile, scrollMode]);
+  }, [getScrollMetrics, headerOffset, isConstrained, isMobile, scrollMode]);
 
   const handleTabSelect = (index: number) => {
     if (index === 0) {
@@ -1802,7 +1843,7 @@ export function FlooLandingScroll({
         key="hero-mobile"
         id="hero"
         aria-label="SIEME Landing"
-        className={cn("w-full bg-[#fdfdfd] px-3.5 py-4 space-y-4", className)}
+        className={cn("w-full bg-white px-3.5 py-4 space-y-4", className)}
       >
         <div className="relative overflow-hidden rounded-[28px] bg-[#c5dfee]">
           <img
@@ -1817,79 +1858,74 @@ export function FlooLandingScroll({
           />
 
           <div className="relative z-10 px-5 pt-10 pb-8 text-center">
-            <div className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded bg-white text-[11px] text-[#161616]">
-              <span>SIEME</span>
-              <span className="w-3.5 h-3.5 rounded-[2px] bg-[#d97757] text-white grid place-items-center">
+            <div className="inline-flex items-center gap-1.5 px-3 h-7 rounded-full bg-white text-[11px] text-[#111111] shadow-xs">
+              <span className="font-semibold">SIEME</span>
+              <span className="w-3.5 h-3.5 rounded-full bg-[#0a45ff] text-white grid place-items-center">
                 <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
               </span>
-              <span className="font-mono text-[10px] text-[#3d4450]">SaaS · Apps · Hardware</span>
+              <span className="font-mono text-[10px] text-[#0176d3] font-semibold">SaaS · Apps · Hardware</span>
             </div>
 
             <h1
-              className="mt-6 text-[42px] leading-[1.06] tracking-[-0.04em] text-[#111]"
-              style={{
-                fontFamily: '"Newsreader Variable", "Newsreader", "Times New Roman", serif',
-                fontWeight: 450,
-              }}
+              className="mt-6 text-[40px] leading-[1.05] font-semibold tracking-[-0.032em] text-[#111111]"
+              style={{ fontFamily: "var(--font-sans)" }}
             >
               <span className="block">Intelligence</span>
               <span className="block">Democratized.</span>
-              <span className="block">Luxury Elevated.</span>
+              <span className="block text-[#0176d3]">Luxury Elevated.</span>
             </h1>
 
             <div className="mt-7 flex justify-center">
               <SmartLink
                 to="/contact#schedule-demo"
-                className="inline-grid place-items-center w-[158px] h-[52px] rounded-[9px] bg-[#1e1e1e] text-white text-sm font-medium"
+                className="inline-grid place-items-center px-7 h-12 rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors"
               >
                 Book a demo
               </SmartLink>
             </div>
 
-            <div className="mt-8 rounded-[22px] bg-[#f4f5f5]/95 p-4 text-left shadow-lg space-y-3">
+            <div className="mt-8 rounded-[22px] bg-[#f8faff]/95 p-4 text-left shadow-lg border border-white/60 space-y-3">
               <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5">
-                  <span className="w-5 h-5 rounded-md bg-[#0b0b0f] text-white grid place-items-center">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 border border-zinc-200/80">
+                  <span className="w-5 h-5 rounded-md bg-[#0a45ff] text-white grid place-items-center">
                     <Cpu className="w-3 h-3" aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-semibold text-[#141414]">SIEME Studio</span>
+                  <span className="text-[11px] font-semibold text-[#111111]">SIEME Studio</span>
                 </div>
-                <span className="text-xs text-[#5c5c5c]">Ecosystem</span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#0176d3] font-semibold">Ecosystem</span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#fdfdfd] p-3 text-center">
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-white p-3 text-center border border-zinc-100">
                 <div>
-                  <div className="text-xl text-[#647040]">12</div>
-                  <div className="text-[10px] text-[#5c5c5c]">web &amp; apps</div>
+                  <div className="text-xl font-semibold text-[#0176d3]">12</div>
+                  <div className="text-[10px] text-zinc-600">web &amp; apps</div>
                 </div>
                 <div>
-                  <div className="text-xl text-[#141414]">10</div>
-                  <div className="text-[10px] text-[#5c5c5c]">SaaS live</div>
+                  <div className="text-xl font-semibold text-[#111111]">10</div>
+                  <div className="text-[10px] text-zinc-600">SaaS live</div>
                 </div>
                 <div>
-                  <div className="text-xl text-[#9b4a4a]">4</div>
-                  <div className="text-[10px] text-[#5c5c5c]">hardware</div>
+                  <div className="text-xl font-semibold text-[#0a45ff]">4</div>
+                  <div className="text-[10px] text-zinc-600">hardware</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="rounded-[28px] bg-[#fafafa] border border-[#ececec] p-5 space-y-5">
+        <div className="rounded-[28px] bg-[#f8faff] border border-zinc-200 p-5 space-y-5">
           <h2
-            className="text-center text-3xl leading-[1.08] tracking-[-0.04em] text-[#121212]"
-            style={{
-              fontFamily: '"Newsreader Variable", "Newsreader", "Times New Roman", serif',
-              fontWeight: 450,
-            }}
+            className="text-center text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-[#111111]"
+            style={{ fontFamily: "var(--font-sans)" }}
           >
-            Every platform and device, working together as one.
+            One ecosystem.{" "}
+            <span className="text-[#0176d3]">Many possibilities.</span>
           </h2>
 
           <div
             role="tablist"
             aria-label="SIEME Platforms"
-            className="grid grid-cols-2 gap-2 border-b border-[#ececec] pb-3"
+            className="grid grid-cols-2 gap-2 border-b border-zinc-200 pb-3"
           >
             {TABS.map((tab, idx) => {
               const active = mobileTab === idx;
@@ -1901,15 +1937,17 @@ export function FlooLandingScroll({
                   aria-selected={active}
                   onClick={() => setMobileTab(idx)}
                   className={cn(
-                    "p-2.5 rounded-lg text-left transition cursor-pointer",
-                    active ? "bg-[#1e1e1e] text-white" : "bg-white text-[#141414]"
+                    "p-2.5 rounded-xl text-left transition cursor-pointer border",
+                    active
+                      ? "bg-[#0a45ff] text-white border-[#0a45ff] shadow-[0_8px_20px_-6px_rgba(10,69,255,0.45)]"
+                      : "bg-white text-[#111111] border-zinc-200 hover:border-[#0a45ff]/40"
                   )}
                 >
-                  <span className="block text-xs font-medium">{tab.label}</span>
+                  <span className="block text-xs font-semibold">{tab.label}</span>
                   <span
                     className={cn(
                       "block text-[10px] mt-0.5 truncate",
-                      active ? "text-zinc-300" : "text-[#575757]"
+                      active ? "text-blue-100" : "text-zinc-600"
                     )}
                   >
                     {tab.sublabel}
@@ -1920,33 +1958,30 @@ export function FlooLandingScroll({
           </div>
 
           <div className="space-y-4">
-            <div className="font-mono text-[10px] tracking-[0.08em] text-[#3b63d1]">
+            <div className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#0176d3]">
               {currentTab.eyebrow}
             </div>
             <h3
-              className="text-3xl text-[#111]"
-              style={{
-                fontFamily: '"Newsreader Variable", "Newsreader", "Times New Roman", serif',
-                fontWeight: 450,
-              }}
+              className="text-3xl font-semibold tracking-[-0.025em] text-[#111111]"
+              style={{ fontFamily: "var(--font-sans)" }}
             >
               {currentTab.heading}
             </h3>
-            <p className="text-sm leading-relaxed text-[#3c3c3c]">{currentTab.description}</p>
+            <p className="text-sm leading-relaxed text-zinc-600">{currentTab.description}</p>
             <div className="flex flex-wrap gap-1.5">
               {currentTab.stackTags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-[#e6e6e4] font-mono text-[10px] text-[#18181b]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-zinc-200 font-mono text-[10px] text-[#111111]"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#3b63d1]" aria-hidden="true" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0a45ff]" aria-hidden="true" />
                   {tag}
                 </span>
               ))}
             </div>
             <SmartLink
               to={currentTab.ctaTo}
-              className="inline-grid place-items-center h-12 px-6 rounded-[9px] bg-[#1e1e1e] text-white text-sm"
+              className="inline-grid place-items-center h-11 px-6 rounded-full bg-[#0a45ff] hover:bg-[#0035db] text-white text-sm font-semibold shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition-colors"
             >
               {currentTab.ctaLabel}
             </SmartLink>
@@ -1954,13 +1989,13 @@ export function FlooLandingScroll({
 
           <div className="grid grid-cols-2 gap-2 pt-2">
             {ECOSYSTEM_TILES.map(({ name, meta, Icon }) => (
-              <div key={name} className="rounded-md bg-white p-3 flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-lg bg-[#e7f0fc] text-[#5273bd] grid place-items-center shrink-0">
+              <div key={name} className="rounded-xl bg-white border border-zinc-200/80 p-3 flex items-center gap-2.5">
+                <span className="w-9 h-9 rounded-lg bg-[#0a45ff]/[0.08] text-[#0176d3] grid place-items-center shrink-0">
                   <Icon className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-medium text-[#141414] truncate">{name}</div>
-                  <div className="text-[10px] text-[#575757] truncate">{meta}</div>
+                  <div className="text-xs font-semibold text-[#111111] truncate">{name}</div>
+                  <div className="text-[10px] text-zinc-600 truncate">{meta}</div>
                 </div>
               </div>
             ))}
@@ -1978,6 +2013,7 @@ export function FlooLandingScroll({
       ref={outerRef}
       className={cn(
         "fld",
+        isConstrained && "fld-constrained",
         scrollMode === "container" ? "fld-container" : "fld-window",
         className
       )}
@@ -2027,7 +2063,7 @@ export function FlooLandingScroll({
                   <span className="lb">SIEME Intelligence</span>
                   <span className="ct">today</span>
                   <div className="big">1 284</div>
-                  <div className="big-meta">Watch · Audio · Drive · AI</div>
+                  <div className="big-meta">Watch · Audio · Drive · SI</div>
                 </div>
 
                 <div className="avs" aria-hidden="true">
@@ -2035,10 +2071,10 @@ export function FlooLandingScroll({
                     className="av-node"
                     style={{ top: 15, backgroundImage: `url(${UNSPLASH_ASSETS.avatarOne})` }}
                   />
-                  <i className="av-node" style={{ top: 53, background: "var(--claude)" }}>
+                  <i className="av-node" style={{ top: 53, background: "var(--sieme-accent)" }}>
                     <Sparkles className="w-3 h-3" />
                   </i>
-                  <i className="av-node" style={{ top: 91, background: "#121212" }}>
+                  <i className="av-node" style={{ top: 91, background: "#032d60" }}>
                     <Cpu className="w-3 h-3" />
                   </i>
                   <i
@@ -2060,7 +2096,7 @@ export function FlooLandingScroll({
 
                   <div className="lookup" style={{ right: 17, top: 72 }}>
                     <Loader2 ref={spinRef} className="w-2.5 h-2.5 text-[#3b82f6]" aria-hidden="true" />
-                    SIEME AI orchestrating
+                    SIEME orchestrating
                   </div>
 
                   <div className="found" style={{ left: 56, top: 100, width: 226 }}>
@@ -2074,13 +2110,13 @@ export function FlooLandingScroll({
                   <svg viewBox="0 0 16 16">
                     <path
                       d="M2 1.5l11.5 6.2-5.2 1.3-2.4 4.9z"
-                      fill="#d97757"
+                      fill="#0a45ff"
                       stroke="#fff"
                       strokeWidth="1.2"
                       strokeLinejoin="round"
                     />
                   </svg>
-                  <span>SIEME AI</span>
+                  <span>SIEME</span>
                 </div>
               </div>
 
@@ -2131,7 +2167,7 @@ export function FlooLandingScroll({
                   <button
                     type="button"
                     className="pb"
-                    aria-label="SIEME AI"
+                    aria-label="SIEME Intelligence"
                     onClick={() => handleTabSelect(3)}
                   >
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2161,7 +2197,7 @@ export function FlooLandingScroll({
               <span className="mk" aria-hidden="true">
                 <Sparkles className="w-2.5 h-2.5" />
               </span>
-              <span className="mono">Web · Apps · SaaS · Hardware AI</span>
+              <span className="mono">Web · Apps · SaaS · Hardware</span>
             </div>
 
             <h1
@@ -2170,7 +2206,7 @@ export function FlooLandingScroll({
             >
               <span ref={h1Line0Ref}>Intelligence</span>
               <span ref={h1Line1Ref}>Democratized.</span>
-              <span ref={h1Line2Ref}>Luxury Elevated.</span>
+              <span ref={h1Line2Ref} style={{ color: "#0176d3" }}>Luxury Elevated.</span>
             </h1>
 
             <div
@@ -2199,8 +2235,8 @@ export function FlooLandingScroll({
             </div>
 
             <h2 className="h2 serif" ref={h2Ref}>
-              <span ref={h2Line0Ref}>Every platform and device,</span>
-              <span ref={h2Line1Ref}>working together as one.</span>
+              <span ref={h2Line0Ref}>One ecosystem.</span>
+              <span ref={h2Line1Ref} style={{ color: "#0176d3" }}>Many possibilities.</span>
             </h2>
           </section>
 
@@ -2459,8 +2495,8 @@ export function FlooLandingScroll({
 
               <div className="wire" ref={wireRef} style={{ opacity: 0 }} />
 
-              <div className="ai" ref={aiRef} style={{ opacity: 0 }}>
-                <div className="ai-box">
+              <div className="si-hub" ref={siHubRef} style={{ opacity: 0 }}>
+                <div className="si-hub-box">
                   <span className="cl" aria-hidden="true">
                     <Sparkles className="w-5 h-5" />
                   </span>
@@ -2496,7 +2532,7 @@ export function FlooLandingScroll({
                   borderRadius: 24,
                   background: "rgba(255, 255, 255, 0.94)",
                   border: "1px solid rgba(255, 255, 255, 0.72)",
-                  backdropFilter: "blur(16px)",
+                  backdropFilter: isConstrained ? undefined : "blur(16px)",
                   padding: 20,
                   boxShadow: "0 28px 64px -20px rgba(0, 0, 0, 0.55)",
                 }}

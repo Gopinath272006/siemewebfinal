@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRef } from "react";
 import { motion } from "motion/react";
 import {
+  getIsConstrainedDevice,
   getPrefersReducedMotion,
   useElementInView,
 } from "@/hooks/use-in-view-safe";
@@ -77,6 +78,7 @@ export default function TestimonialsMarquee({
   showStars = false,
 }: TestimonialsMarqueeProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const isConstrained = getIsConstrainedDevice();
   const prefersReduced = getPrefersReducedMotion();
   const inView = useElementInView(sectionRef, {
     once: true,
@@ -96,16 +98,22 @@ export default function TestimonialsMarquee({
                   initial={
                     prefersReduced
                       ? false
-                      : { opacity: 0, filter: "blur(6px)", y: 12 }
+                      : isConstrained
+                        ? { opacity: 0, y: 10 }
+                        : { opacity: 0, filter: "blur(6px)", y: 12 }
                   }
                   animate={
                     prefersReduced || inView
-                      ? { opacity: 1, filter: "blur(0px)", y: 0 }
-                      : { opacity: 0, filter: "blur(6px)", y: 12 }
+                      ? isConstrained
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 1, filter: "blur(0px)", y: 0 }
+                      : isConstrained
+                        ? { opacity: 0, y: 10 }
+                        : { opacity: 0, filter: "blur(6px)", y: 12 }
                   }
                   transition={{
-                    duration: 0.4,
-                    delay: prefersReduced ? 0 : index * 0.08,
+                    duration: isConstrained ? 0.25 : 0.4,
+                    delay: prefersReduced ? 0 : index * (isConstrained ? 0.03 : 0.08),
                     ease: "easeInOut",
                   }}
                   className="inline-block"

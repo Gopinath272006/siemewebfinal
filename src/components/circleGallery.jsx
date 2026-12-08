@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  getIsConstrainedDevice,
+  getPrefersReducedMotion,
+  useElementInView,
+} from "../hooks/use-in-view-safe";
 
 const ecosystemNodes = [
   {
@@ -41,15 +46,33 @@ export default function CircleGallery() {
   const pausedRef = useRef(false);
   const lastPointerAngleRef = useRef(0);
 
+  const isConstrained = getIsConstrainedDevice();
+  const prefersReduced = getPrefersReducedMotion();
+  const inView = useElementInView(containerRef, {
+    once: false,
+    threshold: 0.05,
+    disabled: prefersReduced,
+  });
+
   const [angle, setAngle] = useState(-90);
   const [isDragging, setIsDragging] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    let rafId;
+    if (prefersReduced || !inView) return;
+    if (typeof window !== "undefined" && window.innerWidth < 640) return;
 
-    const tick = () => {
-      if (!draggingRef.current && !pausedRef.current) {
+    let rafId = 0;
+    let lastTick = 0;
+    const minInterval = isConstrained ? 50 : 0;
+
+    const tick = (now) => {
+      if (
+        !draggingRef.current &&
+        !pausedRef.current &&
+        now - lastTick >= minInterval
+      ) {
+        lastTick = now;
         angleRef.current = (angleRef.current + velocityRef.current) % 360;
         velocityRef.current =
           velocityRef.current * 0.96 + IDLE_SPEED * 0.04;
@@ -60,7 +83,7 @@ export default function CircleGallery() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [inView, isConstrained, prefersReduced]);
 
   const getPointerAngle = (clientX, clientY) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -119,7 +142,7 @@ export default function CircleGallery() {
         {/* Ambient teal glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-10 rounded-full bg-teal-500/15 blur-[75px]"
+          className="pointer-events-none absolute inset-10 rounded-full bg-[radial-gradient(circle,rgba(20,184,166,0.16)_0%,transparent_70%)]"
         />
 
         {/* Concentric orbital rings */}
@@ -169,7 +192,9 @@ export default function CircleGallery() {
                 top: `${yPct}%`,
                 transform: "translate(-50%, -50%)",
               }}
-              className={`absolute z-30 min-w-[144px] md:min-w-[160px] max-w-[196px] rounded-2xl px-3.5 py-2.5 text-center backdrop-blur-xl transition-colors duration-200 ${isActive
+              className={`absolute z-30 min-w-[144px] md:min-w-[160px] max-w-[196px] rounded-2xl px-3.5 py-2.5 text-center transition-colors duration-200 ${
+                isConstrained ? "" : "backdrop-blur-xl "
+              }${isActive
                 ? "bg-teal-50/95 border-[1.5px] border-teal-500 shadow-[0_0_0_5px_rgba(15,163,163,0.12),0_18px_36px_-18px_rgba(14,60,70,0.35)]"
                 : "bg-white/95 border-[1.5px] border-teal-500/20 hover:border-teal-500 shadow-[0_18px_36px_-18px_rgba(14,60,70,0.28)]"
                 }`}

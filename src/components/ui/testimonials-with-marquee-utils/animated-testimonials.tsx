@@ -139,7 +139,7 @@ function CanopyRow({
           className={cn(
             "flex shrink-0 items-stretch gap-[var(--gap)] animate-canopy-x",
             pauseOnHover &&
-              "group-hover/canopy:[animation-play-state:paused] group-focus-within/canopy:[animation-play-state:paused]"
+            "group-hover/canopy:[animation-play-state:paused] group-focus-within/canopy:[animation-play-state:paused]"
           )}
         >
           {items.map((item, idx) => (

@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import SiemeLogo from "./SiemeLogo";
 import { siteConfig } from "../config/site";
-import { ThemeToggle } from "./ui/footer";
 import { SocialIcon } from "./ui/social-icon";
 
 const footerCategories = [
@@ -78,11 +76,6 @@ const socialChannels = [
     platform: "facebook",
   },
   {
-    name: "LinkedIn",
-    href: siteConfig.social.linkedin,
-    platform: "linkedin",
-  },
-  {
     name: "YouTube",
     href: siteConfig.social.youtube,
     platform: "youtube",
@@ -92,48 +85,44 @@ const socialChannels = [
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
-  const [footerTheme, setFooterTheme] = useState("light");
-  const isDark = footerTheme === "dark";
-
-  const surfaceClass = isDark
-    ? "bg-[#111113] text-zinc-100 border-zinc-800"
-    : "bg-[#fdfdfd] text-neutral-900 border-zinc-300/90";
-
-  const dividerClass = isDark ? "border-zinc-800" : "border-zinc-300";
-  const mutedTextClass = isDark ? "text-zinc-400" : "text-zinc-600";
-  const headingClass = isDark ? "text-white" : "text-[#141414]";
-  const linkClass = isDark
-    ? "text-sm md:text-[13px] text-zinc-400 hover:text-white transition-colors"
-    : "text-sm md:text-[13px] text-zinc-600 hover:text-[#141414] transition-colors";
-
-  const iconTileClass = isDark
-    ? "hover:-translate-y-1 border border-dotted border-zinc-700 hover:border-zinc-400 rounded-xl p-2.5 text-zinc-300 hover:text-white bg-zinc-900/70 transition-all"
-    : "hover:-translate-y-1 border border-dotted border-zinc-300 hover:border-zinc-900 rounded-xl p-2.5 text-zinc-700 hover:text-[#141414] bg-white transition-all shadow-2xs";
+  const surfaceClass = "bg-[#fdfdfd] text-neutral-900 border-zinc-300/90";
+  const dividerClass = "border-zinc-300";
+  const mutedTextClass = "text-zinc-600";
+  const headingClass = "text-[#141414]";
+  const linkClass = "text-sm md:text-[13px] text-zinc-600 hover:text-[#141414] transition-colors";
+  const iconTileClass =
+    "hover:-translate-y-1 border border-dotted border-zinc-300 hover:border-zinc-900 rounded-xl p-2.5 text-zinc-700 hover:text-[#141414] bg-white transition-all shadow-2xs";
 
   return (
     <footer
       className={`relative z-10 w-full border-t border-b border-dotted px-4 sm:px-6 lg:px-8 transition-colors duration-300 ${surfaceClass}`}
     >
       {/* Top editorial brand + mission statement */}
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-6 px-2 sm:px-6 pt-12 pb-2 md:flex-row md:items-center md:gap-10">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-2 sm:px-6 pt-12 pb-4 md:flex-row md:items-center md:gap-10">
         <Link
           to="/"
           aria-label="SIEME Technology Home"
-          className="inline-flex flex-col items-center md:items-start gap-1.5 shrink-0 hover:opacity-80 transition-opacity"
+          className="inline-flex flex-col items-center gap-2 shrink-0 hover:opacity-85 transition-opacity text-center"
         >
-          <SiemeLogo className="h-6 w-auto" />
-          <span className={`font-editorial text-base tracking-[-0.03em] ${mutedTextClass}`}>
-            Intelligence Democratized.
+          <SiemeLogo className="h-9 sm:h-10 md:h-11 w-auto" />
+          <span className="text-[8.5px] sm:text-[9.5px] font-medium uppercase tracking-[0.2em] text-zinc-700">
+            INTELLIGENCE DEMOCRATIZED
           </span>
         </Link>
 
-        <p className={`text-center text-xs sm:text-[13px] leading-relaxed md:text-left ${mutedTextClass}`}>
-          At SIEME, we envision a future where the world&rsquo;s finest technology
-          is not reserved for a privileged few &mdash; it is experienced by everyone.
-          Across LVORA healthcare, SPACE workspaces, BEE enterprise suites, and
-          intelligent consumer hardware, every creation is engineered with precision,
-          elegance, and purpose to turn extraordinary innovation into an everyday reality.
-        </p>
+        <div className={`space-y-2 text-center text-xs sm:text-[13px] leading-relaxed md:text-left ${mutedTextClass}`}>
+          <p>
+            We exist to remove the barriers between aspiration and ownership,
+            transforming exceptional innovation into an everyday reality.
+          </p>
+          <p>
+            Every SIEME creation is an expression of precision, elegance, and
+            purpose. Designed with uncompromising attention to detail and
+            engineered with intelligent performance, our products deliver
+            experiences that are as emotionally inspiring as they are
+            technologically advanced.
+          </p>
+        </div>
       </div>
 
       {/* Dotted directory section */}
@@ -237,8 +226,6 @@ export default function Footer() {
             )
           )}
         </div>
-
-        <ThemeToggle theme={footerTheme} onThemeChange={setFooterTheme} />
       </div>
 
       {/* Centered copyright strip */}
@@ -246,15 +233,9 @@ export default function Footer() {
         <div className={`flex flex-wrap flex-row items-center justify-center gap-1 ${mutedTextClass}`}>
           <span>&copy;</span>
           <span>{CURRENT_YEAR}</span>
-          <span>Made with</span>
-          <Heart
-            className="text-[#d97757] mx-0.5 h-3.5 w-3.5 fill-[#d97757]"
-            aria-hidden="true"
-          />
-          <span>by</span>
           <Link
             to="/"
-            className={`font-semibold transition-colors ${isDark ? "text-white hover:text-zinc-300" : "text-[#141414] hover:text-zinc-600"}`}
+            className="font-semibold transition-colors text-[#141414] hover:text-zinc-600"
           >
             {siteConfig.brand.name}
           </Link>
@@ -271,11 +252,7 @@ export default function Footer() {
             onClick={() =>
               window.dispatchEvent(new Event("sieme:open-cookie-consent"))
             }
-            className={`inline-flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isDark
-                ? "text-zinc-300 hover:text-white focus-visible:outline-white"
-                : "text-zinc-800 hover:text-[#141414] focus-visible:outline-[#141414]"
-            }`}
+            className="inline-flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 text-zinc-800 hover:text-[#141414] focus-visible:outline-[#141414]"
           >
             <svg
               width="28"
@@ -308,11 +285,7 @@ export default function Footer() {
             <span>Your privacy choices</span>
           </button>
 
-          <div
-            className={`space-y-3 text-[11.5px] leading-[1.65] ${
-              isDark ? "text-zinc-400" : "text-zinc-600"
-            }`}
-          >
+          <div className="space-y-3 text-[11.5px] leading-[1.65] text-zinc-600">
             <p>
               SIEME TECHNOLOGY develops and operates the SIEME websites, software
               platforms (LVORA, SPACE, BEE), and connected hardware products.
@@ -337,27 +310,21 @@ export default function Footer() {
               soon&rdquo; or &ldquo;upcoming&rdquo; are roadmap items only. Read our{" "}
               <Link
                 to="/privacy"
-                className={`underline underline-offset-2 transition-colors ${
-                  isDark ? "text-zinc-300 hover:text-white" : "text-zinc-800 hover:text-[#141414]"
-                }`}
+                className="underline underline-offset-2 transition-colors text-zinc-800 hover:text-[#141414]"
               >
                 privacy notice
               </Link>{" "}
               and{" "}
               <Link
                 to="/terms"
-                className={`underline underline-offset-2 transition-colors ${
-                  isDark ? "text-zinc-300 hover:text-white" : "text-zinc-800 hover:text-[#141414]"
-                }`}
+                className="underline underline-offset-2 transition-colors text-zinc-800 hover:text-[#141414]"
               >
                 service terms
               </Link>{" "}
               (Last updated: October 2026), or contact{" "}
               <a
                 href={`mailto:${siteConfig.contact.email}`}
-                className={`underline underline-offset-2 transition-colors ${
-                  isDark ? "text-zinc-300 hover:text-white" : "text-zinc-800 hover:text-[#141414]"
-                }`}
+                className="underline underline-offset-2 transition-colors text-zinc-800 hover:text-[#141414]"
               >
                 {siteConfig.contact.email}
               </a>{" "}

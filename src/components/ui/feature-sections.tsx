@@ -20,16 +20,12 @@ export interface FeatureSectionsProps {
   timelineCard?: MotionFlowTimelineCardConfig;
 }
 
-const SIEME_TITLE_LINES = [
-  "Built Around One Standard",
-  "Intelligence, refined for everyone.",
-];
+const SIEME_TITLE_LINES = ["The SIEME ", "Standard"];
 
 const SIEME_SUBTITLE =
-  "Everything we create unites thoughtful industrial design with dependable intelligence — across LVORA, SPACE, BEE, and connected hardware.";
+  "From immersive automotive experiences to intelligent lifestyle solutions, SIEME seamlessly blends cutting-edge innovation with timeless design, creating products that feel luxurious, perform flawlessly, and endure beautifully.";
 
 const SIEME_PROGRESS_CARD: MotionFlowProgressCardConfig = {
-  label: "OUR VISION",
   title: "Premium Without Pretension.",
   previewTitle: "Everyday intelligent luxury",
   previewDescription: "Effortless, refined, and built for real ownership",
@@ -42,7 +38,6 @@ const SIEME_PROGRESS_CARD: MotionFlowProgressCardConfig = {
 };
 
 const SIEME_METRICS_CARD: MotionFlowMetricsCardConfig = {
-  label: "OUR PROMISE",
   title: "Innovation Without Complexity.",
   pills: [
     { label: "LVORA", icon: <Building2 aria-hidden="true" /> },
@@ -62,10 +57,9 @@ const SIEME_METRICS_CARD: MotionFlowMetricsCardConfig = {
 };
 
 const SIEME_TIMELINE_CARD: MotionFlowTimelineCardConfig = {
-  label: "THE SIEME STANDARD",
   title: "Luxury Without Limits.",
   topItem: {
-    title: "Software & AI suite",
+    title: "Software & SaaS suite",
     subtitle: "LVORA · SPACE · BEE",
     time: "Active",
   },
@@ -99,7 +93,7 @@ export function FeatureSections({
     <MotionFlowFeatures
       id={id}
       className={className}
-      ariaLabel="Built Around One Standard — SIEME Principles"
+      ariaLabel="The SIEME Standard — SIEME Principles"
       titleLines={titleLines}
       description={sectionSubtitle}
       ctaLabel={ctaLabel}

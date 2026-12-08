@@ -44,26 +44,30 @@ export function CTA01({
   const isExternal = /^https?:\/\//i.test(ctaHref);
 
   const buttonClasses =
-    "relative text-sm font-medium rounded-full h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden hover:bg-primary/90 cursor-pointer shadow-lg shadow-black/10";
+    "relative text-sm font-semibold rounded-full h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden bg-[#0a45ff] hover:bg-[#0035db] text-white cursor-pointer shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)]";
 
   const puckSpan = (
     <span
       aria-hidden="true"
-      className="absolute right-1 w-10 h-10 bg-background text-foreground rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-44px)] group-hover:rotate-45"
+      className="absolute right-1 w-10 h-10 bg-white text-[#0a45ff] rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-44px)] group-hover:rotate-45"
     >
       <ArrowUpRight size={16} />
     </span>
   );
 
   return (
-    <section id={id} aria-label="Schedule a SIEME demo" className={className}>
+    <section
+      id={id}
+      aria-label="Schedule a SIEME demo"
+      className={cn("bg-white", className)}
+    >
       <div className="sm:py-16 py-10">
         <div className="max-w-7xl mx-auto sm:px-12 px-4">
           <div
             ref={ref}
             className={cn(
-              "relative isolate overflow-hidden min-h-96 flex items-center justify-center px-6 py-14 sm:py-16 border border-border rounded-3xl bg-[#fdfdfd]/85",
-              "before:content-[''] before:absolute before:w-full before:h-4/5 before:bg-linear-to-r before:from-sky-100 before:from-15% before:via-white before:via-55% before:to-amber-100 before:to-90% before:rounded-full before:top-24 before:blur-3xl before:-z-10"
+              "relative isolate overflow-hidden min-h-96 flex items-center justify-center px-6 py-14 sm:py-16 border border-zinc-200 rounded-3xl bg-[#f8faff]",
+              "before:content-[''] before:absolute before:w-full before:h-4/5 before:bg-[radial-gradient(ellipse_at_center,rgba(10,69,255,0.10)_0%,rgba(255,255,255,0.65)_48%,rgba(1,118,211,0.12)_76%,transparent_100%)] before:rounded-full before:top-20 before:-z-10"
             )}
           >
             <motion.div
@@ -81,10 +85,13 @@ export function CTA01({
               className="flex flex-col gap-6 items-center mx-auto"
             >
               <div className="flex flex-col gap-3 items-center text-center">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl leading-[1.08] text-neutral-950">
+                <h2
+                  className="text-3xl sm:text-4xl md:text-5xl leading-[1.06] font-semibold tracking-[-0.032em] text-[#111111]"
+                  style={{ fontFamily: "var(--font-sans)" }}
+                >
                   {title}
                 </h2>
-                <p className="max-w-2xl mx-auto text-sm sm:text-base text-neutral-600 leading-relaxed">
+                <p className="max-w-2xl mx-auto text-sm sm:text-base text-zinc-600 leading-relaxed">
                   {description}
                 </p>
               </div>

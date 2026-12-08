@@ -3,10 +3,12 @@ import { Link, NavLink } from "react-router-dom";
 import SiemeLogo from "./SiemeLogo";
 import { RippleButton } from "./ui/ripple-button";
 import { siteConfig } from "../config/site";
+import { getIsConstrainedDevice } from "../hooks/use-in-view-safe";
 
 const navItems = [
   { to: "/", label: "Home", end: true },
   { to: "/business-solutions", label: "Business Solutions" },
+  { to: "/product", label: "Product" },
   { to: "/intelligence", label: "Intelligence" },
   { to: "/about", label: "About Us" },
   { to: "/careers", label: "Careers" },
@@ -16,6 +18,7 @@ const navItems = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const isConstrained = getIsConstrainedDevice();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -54,7 +57,9 @@ export default function Navbar() {
       }`}
     >
       <div
-        className={`mx-auto pointer-events-auto bg-[#fdfdfd]/92 backdrop-blur-2xl transition-[max-width,height,border-radius,box-shadow,border-color,padding] duration-300 ease-out ${
+        className={`mx-auto pointer-events-auto transition-[max-width,height,border-radius,box-shadow,border-color,padding] duration-300 ease-out ${
+          isConstrained ? "bg-[#fdfdfd]" : "bg-[#fdfdfd]/92 backdrop-blur-2xl"
+        } ${
           scrolled
             ? "max-w-5xl h-[52px] rounded-full border border-[#e6e6e4] shadow-[0_14px_34px_-14px_rgba(20,30,40,0.18)] px-5 sm:px-6"
             : "max-w-full h-16 rounded-none border border-transparent border-b-[#ececec] shadow-none px-6 sm:px-10"
@@ -89,8 +94,8 @@ export default function Navbar() {
                 className={({ isActive }) =>
                   `whitespace-nowrap font-medium transition-[padding,border-radius,background-color,color,border-color] duration-1000 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] ${
                     scrolled
-                      ? "px-2.5 lg:px-3 py-1.5 rounded-full text-xs lg:text-sm"
-                      : "px-2.5 lg:px-3.5 py-2 rounded-[9px] text-xs lg:text-sm"
+                      ? "px-2 lg:px-3 py-1.5 rounded-full text-xs lg:text-sm"
+                      : "px-2 lg:px-3.5 py-2 rounded-[9px] text-xs lg:text-sm"
                   } ${
                     isActive
                       ? "text-[#141414] bg-[#f3f3ef] border border-[#e4e4de] shadow-[0_1px_2px_rgba(20,30,40,0.04)]"
@@ -109,7 +114,7 @@ export default function Navbar() {
               to={signUpDestination}
               onClick={() => setMobileOpen(false)}
               rippleColor="rgba(255, 255, 255, 0.28)"
-              className={`whitespace-nowrap bg-[#1e1e1e] hover:bg-[#111111] text-xs uppercase tracking-widest font-semibold text-white transition-[padding,border-radius,background-color] duration-300 shadow-[0_6px_18px_-6px_rgba(20,20,20,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] ${
+              className={`whitespace-nowrap bg-[#0a45ff] hover:bg-[#0035db] text-xs uppercase tracking-widest font-semibold text-white transition-[padding,border-radius,background-color] duration-300 shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a45ff] ${
                 scrolled
                   ? "px-4 py-1.5 rounded-full"
                   : "px-5 py-2 rounded-[9px]"
@@ -124,11 +129,37 @@ export default function Navbar() {
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation-menu"
-              className={`md:hidden border border-[#dcdcd8] bg-white/80 text-xs uppercase tracking-widest text-[#141414] hover:border-[#141414] hover:bg-[#f3f3ef] transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] ${
-                scrolled ? "px-2.5 py-1.5 rounded-full" : "px-3 py-2 rounded-[9px]"
+              className={`md:hidden inline-flex items-center justify-center border border-[#dcdcd8] bg-white/90 text-[#141414] hover:border-[#141414] hover:bg-[#f3f3ef] transition-[width,height,border-radius,background-color,border-color] duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] ${
+                scrolled ? "w-8 h-8 rounded-full" : "w-9 h-9 rounded-[9px]"
               }`}
             >
-              {mobileOpen ? "Close" : "Menu"}
+              <span className="sr-only">
+                {mobileOpen ? "Close menu" : "Open menu"}
+              </span>
+              <span
+                aria-hidden="true"
+                className="relative flex w-4 h-4 items-center justify-center"
+              >
+                <span
+                  className={`absolute h-[1.5px] w-4 rounded-full bg-current transition-all duration-300 ease-out ${
+                    mobileOpen
+                      ? "translate-y-0 rotate-45"
+                      : "-translate-y-[5px] rotate-0"
+                  }`}
+                />
+                <span
+                  className={`absolute h-[1.5px] w-4 rounded-full bg-current transition-all duration-200 ease-out ${
+                    mobileOpen ? "opacity-0 scale-x-0" : "opacity-100 scale-x-100"
+                  }`}
+                />
+                <span
+                  className={`absolute h-[1.5px] w-4 rounded-full bg-current transition-all duration-300 ease-out ${
+                    mobileOpen
+                      ? "translate-y-0 -rotate-45"
+                      : "translate-y-[5px] rotate-0"
+                  }`}
+                />
+              </span>
             </button>
           </div>
         </div>
@@ -139,7 +170,9 @@ export default function Navbar() {
         <nav
           id="mobile-navigation-menu"
           aria-label="Mobile navigation"
-          className={`md:hidden bg-[#fdfdfd]/96 backdrop-blur-2xl px-6 py-4 space-y-1 pointer-events-auto ${
+          className={`md:hidden px-6 py-4 space-y-1 pointer-events-auto ${
+            isConstrained ? "bg-[#fdfdfd]" : "bg-[#fdfdfd]/96 backdrop-blur-2xl"
+          } ${
             scrolled
               ? "max-w-4xl mx-auto mt-2 rounded-2xl border border-[#e6e6e4] shadow-[0_18px_40px_-16px_rgba(20,30,40,0.2)]"
               : "border-t border-[#ececec] shadow-[0_18px_36px_-18px_rgba(20,30,40,0.16)]"
@@ -166,7 +199,7 @@ export default function Navbar() {
             to={signUpDestination}
             onClick={() => setMobileOpen(false)}
             rippleColor="rgba(255, 255, 255, 0.28)"
-            className="block w-full text-center px-4 py-3 mt-2 rounded-[9px] text-xs uppercase tracking-widest font-semibold bg-[#1e1e1e] hover:bg-[#111111] text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+            className="block w-full text-center px-4 py-3 mt-2 rounded-[9px] text-xs uppercase tracking-widest font-semibold bg-[#0a45ff] hover:bg-[#0035db] text-white shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a45ff]"
           >
             {siteConfig.features.authEnabled ? "Sign Up / Log In" : "Sign Up"}
           </RippleButton>

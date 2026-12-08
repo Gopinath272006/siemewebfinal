@@ -13,13 +13,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
+  getIsConstrainedDevice,
   getPrefersReducedMotion,
   useElementInView,
 } from "@/hooks/use-in-view-safe";
 import { cn } from "@/lib/utils";
 
 export interface MotionFlowProgressCardConfig {
-  label: string;
+  label?: string;
   title: string;
   previewTitle: string;
   previewDescription: string;
@@ -34,7 +35,7 @@ export interface MotionFlowMetricPill {
 }
 
 export interface MotionFlowMetricsCardConfig {
-  label: string;
+  label?: string;
   title: string;
   pills: MotionFlowMetricPill[];
   handle: string;
@@ -48,7 +49,7 @@ export interface MotionFlowMetricsCardConfig {
 }
 
 export interface MotionFlowTimelineCardConfig {
-  label: string;
+  label?: string;
   title: string;
   topItem: {
     title: string;
@@ -142,10 +143,10 @@ export default function MotionFlowFeatures({
   className,
   ariaLabel = "Feature grid showcase",
   titleLines = [
-    "Creating stunning videos is hard.",
-    "MotionFlow makes it effortless.",
+    "Creating precision products is hard.",
+    "SIEME makes it effortless.",
   ],
-  description = "MotionFlow connects everything that helps you succeed in visual storytelling - in one place to make rendering easier than you think.",
+  description = "SIEME connects everything that helps you build and scale — unified software, intelligent systems, and connected hardware.",
   ctaLabel = "Start creating",
   ctaHref,
   onCtaClick,
@@ -154,6 +155,7 @@ export default function MotionFlowFeatures({
   timelineCard = DEFAULT_TIMELINE_CARD,
 }: MotionFlowFeaturesProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const isConstrained = getIsConstrainedDevice();
   const prefersReducedMotion = getPrefersReducedMotion();
   const isInView = useElementInView(sectionRef, {
     once: true,
@@ -166,20 +168,25 @@ export default function MotionFlowFeatures({
     Math.min(100, progressCard.targetPercent ?? 60)
   );
   const [percent, setPercent] = useState(() =>
-    prefersReducedMotion ? targetPercent : 0
+    prefersReducedMotion || isConstrained ? targetPercent : 0
   );
 
   useEffect(() => {
-    if (prefersReducedMotion || !isInView) return;
+    if (prefersReducedMotion || isConstrained || !isInView) return;
 
     const start = performance.now() + 1200; // matches the CSS fillBar delay
     const duration = 1500;
     let raf = 0;
+    let lastValue = -1;
 
     const tick = (now: number) => {
       const elapsed = Math.max(0, now - start);
       const p = Math.min(1, elapsed / duration);
-      setPercent(Math.floor(p * targetPercent));
+      const nextVal = Math.floor(p * targetPercent);
+      if (nextVal !== lastValue) {
+        lastValue = nextVal;
+        setPercent(nextVal);
+      }
       if (p < 1) {
         raf = requestAnimationFrame(tick);
       }
@@ -187,7 +194,7 @@ export default function MotionFlowFeatures({
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isInView, prefersReducedMotion, targetPercent]);
+  }, [isConstrained, isInView, prefersReducedMotion, targetPercent]);
 
   const isExternalCta = Boolean(ctaHref && /^https?:\/\//i.test(ctaHref));
   const bars = metricsCard.bars?.length ? metricsCard.bars : [40, 100, 60, 45];
@@ -201,6 +208,7 @@ export default function MotionFlowFeatures({
         aria-label={ariaLabel}
         className={cn(
           "mff-wrapper relative z-10 w-full bg-[#ffffff] py-14 md:py-20 scroll-mt-24",
+          isConstrained && "mff-constrained",
           className
         )}
       >
@@ -214,7 +222,10 @@ export default function MotionFlowFeatures({
                 <span key={`${line}-${i}`} className="mff-line-wrapper">
                   <span
                     className="mff-line-text"
-                    style={{ animationDelay: `${i * 0.15}s` }}
+                    style={{
+                      animationDelay: `${i * 0.15}s`,
+                      color: i > 0 ? "#0176d3" : undefined,
+                    }}
                   >
                     {line}
                   </span>
@@ -251,7 +262,9 @@ export default function MotionFlowFeatures({
             {/* CARD 1 — Progress / Engine */}
             <article className="mff-card">
               <div className="mff-card-header">
-                <div className="mff-card-label">{progressCard.label}</div>
+                {progressCard.label ? (
+                  <div className="mff-card-label">{progressCard.label}</div>
+                ) : null}
                 <h3 className="mff-card-title">{progressCard.title}</h3>
               </div>
 
@@ -264,11 +277,11 @@ export default function MotionFlowFeatures({
                   <div className="mff-mock-boxes">
                     <div
                       className="mff-mock-box"
-                      style={{ background: "#E8DFD5" }}
+                      style={{ background: "#dbeafe" }}
                     />
                     <div
                       className="mff-mock-box"
-                      style={{ background: "#E0DBD5" }}
+                      style={{ background: "#e2e8f0" }}
                     />
                   </div>
                 </div>
@@ -302,7 +315,9 @@ export default function MotionFlowFeatures({
             {/* CARD 2 — Metrics / Unified Platform */}
             <article className="mff-card">
               <div className="mff-card-header">
-                <div className="mff-card-label">{metricsCard.label}</div>
+                {metricsCard.label ? (
+                  <div className="mff-card-label">{metricsCard.label}</div>
+                ) : null}
                 <h3 className="mff-card-title">{metricsCard.title}</h3>
               </div>
 
@@ -391,7 +406,9 @@ export default function MotionFlowFeatures({
             {/* CARD 3 — Timeline / Queues */}
             <article className="mff-card">
               <div className="mff-card-header">
-                <div className="mff-card-label">{timelineCard.label}</div>
+                {timelineCard.label ? (
+                  <div className="mff-card-label">{timelineCard.label}</div>
+                ) : null}
                 <h3 className="mff-card-title">{timelineCard.title}</h3>
               </div>
 
@@ -476,8 +493,8 @@ const css = `
   100% { width: var(--mff-progress, 60%); }
 }
 @keyframes mffPulse {
-  0%   { box-shadow: 0 0 0 0 rgba(145,123,245,0.4); }
-  100% { box-shadow: 0 0 0 8px rgba(145,123,245,0); }
+  0%   { box-shadow: 0 0 0 0 rgba(10,69,255,0.4); }
+  100% { box-shadow: 0 0 0 8px rgba(10,69,255,0); }
 }
 
 .mff-header {
@@ -490,12 +507,12 @@ const css = `
 
 .mff-title {
   flex: 1.2;
-  font-family: inherit;
+  font-family: var(--font-sans);
   font-size: 46px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  color: #111;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  color: #111111;
   margin: 0;
 }
 .mff-line-wrapper {
@@ -540,11 +557,11 @@ const css = `
 }
 .mff-cta {
   animation-delay: 0.4s;
-  background: #000;
+  background: #0a45ff;
   color: #FFF;
-  padding: 12px 24px;
-  border-radius: 30px;
-  font-weight: 500;
+  padding: 12px 26px;
+  border-radius: 9999px;
+  font-weight: 600;
   font-size: 14px;
   border: none;
   cursor: pointer;
@@ -553,10 +570,11 @@ const css = `
   align-items: center;
   justify-content: center;
   text-decoration: none;
+  box-shadow: 0 10px 24px -8px rgba(10, 69, 255, 0.45);
   transition: transform 0.2s, background 0.2s;
 }
-.mff-cta:hover { background: #222; transform: translateY(-1px); }
-.mff-cta:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.mff-cta:hover { background: #0035db; transform: translateY(-1px); }
+.mff-cta:focus-visible { outline: 2px solid #0a45ff; outline-offset: 2px; }
 
 .mff-grid {
   display: grid;
@@ -568,7 +586,8 @@ const css = `
 .mff-card:nth-child(3) { animation-delay: 0.7s; }
 
 .mff-card {
-  background: #F7F7F9;
+  background: #f8faff;
+  border: 1px solid #e4e4e7;
   border-radius: 24px;
   padding: 24px 24px 32px 24px;
   display: flex;
@@ -577,23 +596,29 @@ const css = `
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.mff-card:hover {
+  border-color: rgba(10, 69, 255, 0.35);
+  box-shadow: 0 18px 40px -20px rgba(10, 69, 255, 0.14);
 }
 .mff-card-header { margin-bottom: 20px; z-index: 2; }
 .mff-card-label {
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: #63636B;
+  color: #0176d3;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.16em;
   margin-bottom: 12px;
 }
 .mff-card-title {
-  font-family: inherit;
+  font-family: var(--font-sans);
   font-size: 20px;
   font-weight: 600;
-  color: #111;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  color: #111111;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
   margin: 0;
 }
 .mff-card-visual {
@@ -623,7 +648,7 @@ const css = `
 .mff-check svg {
   width: 14px;
   height: 14px;
-  stroke: #111;
+  stroke: #0a45ff;
   margin-top: 2px;
   flex-shrink: 0;
   stroke-width: 2.5;
@@ -646,6 +671,9 @@ const css = `
   gap: 12px;
   transform: scale(0.95);
   box-sizing: border-box;
+}
+.mff-constrained .mff-c1-mock {
+  filter: none;
 }
 .mff-mock-title { font-size: 14px; font-weight: 600; color: #333; text-align: center; margin-bottom: 8px; }
 .mff-mock-desc  { font-size: 10px; color: #63636B; text-align: center; line-height: 1.4; }
@@ -672,7 +700,7 @@ const css = `
 }
 .mff-progress-info span:last-child { color: #63636B; }
 .mff-progress-track {
-  background: #F0F0F5;
+  background: #eef3ff;
   height: 16px;
   border-radius: 8px;
   position: relative;
@@ -680,12 +708,12 @@ const css = `
   align-items: center;
 }
 .mff-progress-fill {
-  background: linear-gradient(90deg, #5B47E0, #8B75F5);
+  background: linear-gradient(90deg, #0a45ff, #0176d3);
   height: 100%;
   border-radius: 8px;
   width: 0%;
   position: relative;
-  box-shadow: 0 6px 16px rgba(91,71,224,0.35);
+  box-shadow: 0 6px 16px rgba(10,69,255,0.32);
 }
 .mff-in-view .mff-progress-fill {
   animation: mffFillBar 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -749,7 +777,7 @@ const css = `
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #141414;
+  background: #0a45ff;
   color: #FFF;
   display: inline-flex;
   align-items: center;
@@ -789,8 +817,8 @@ const css = `
 .mff-rate-label { font-size: 11px; color: #63636B; }
 
 .mff-bars { display: flex; align-items: flex-end; gap: 8px; height: 48px; }
-.mff-bar  { width: 16px; background: #E6E8FC; border-radius: 8px; }
-.mff-bar-active { background: #5B47E0; }
+.mff-bar  { width: 16px; background: #dbeafe; border-radius: 8px; }
+.mff-bar-active { background: #0a45ff; }
 
 /* Card 3 */
 .mff-c3-wrap {
@@ -823,8 +851,8 @@ const css = `
   margin-right: 12px;
   flex-shrink: 0;
 }
-.mff-orange { background: #FFEBD6; color: #C2410C; }
-.mff-green  { background: #DCFCE7; color: #15803D; }
+.mff-orange { background: #eff6ff; color: #0176d3; }
+.mff-green  { background: #dbeafe; color: #0a45ff; }
 .mff-camp-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 
 .mff-camp-text { display: flex; flex-direction: column; gap: 2px; }
@@ -837,9 +865,9 @@ const css = `
 }
 
 .mff-purple {
-  background: #5B47E0;
+  background: linear-gradient(135deg, #040a26 0%, #0a45ff 100%);
   color: #FFF;
-  box-shadow: 0 12px 24px rgba(91,71,224,0.22);
+  box-shadow: 0 12px 24px rgba(10,69,255,0.24);
   justify-content: center;
   gap: 8px;
   padding: 14px 16px;

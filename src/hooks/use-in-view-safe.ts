@@ -8,6 +8,35 @@ export function getPrefersReducedMotion(): boolean {
 }
 
 /**
+ * Detects constrained/low-end hardware (low CPU core count, low memory,
+ * Data Saver mode, or coarse-pointer small mobile screens) so expensive
+ * WebGL/3D effects degrade smoothly without stalling frame rates.
+ */
+export function getIsConstrainedDevice(): boolean {
+  if (typeof navigator === "undefined" || typeof window === "undefined") {
+    return false;
+  }
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  if (nav.connection?.saveData) return true;
+  if (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 4) {
+    return true;
+  }
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory > 0 && nav.deviceMemory <= 4) {
+    return true;
+  }
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(max-width: 767px) and (pointer: coarse)").matches
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
  * Observes intersection of an element safely without crashing in SSR or jsdom
  * environments lacking IntersectionObserver.
  */

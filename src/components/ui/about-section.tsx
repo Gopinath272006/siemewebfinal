@@ -9,6 +9,7 @@ import { TimelineContent } from "@/components/ui/timeline-animation";
 import { VerticalCutReveal } from "@/components/ui/vertical-cut-reveal";
 import { SocialIcon, type SocialPlatform } from "@/components/ui/social-icon";
 import { siteConfig } from "@/config/site";
+import { getIsConstrainedDevice } from "@/hooks/use-in-view-safe";
 import { cn } from "@/lib/utils";
 
 export interface AboutStatItem {
@@ -45,41 +46,41 @@ export interface AboutSection3Props {
 
 const DEFAULT_HERO_IMAGE = "/PHOTO-2026-12-04-16-21-09.jpg";
 
-const revealVariants: Variants = {
+const getRevealVariants = (constrained: boolean): Variants => ({
   visible: (i: number) => ({
     y: 0,
     opacity: 1,
-    filter: "blur(0px)",
+    ...(constrained ? {} : { filter: "blur(0px)" }),
     transition: {
-      delay: Math.min(i, 14) * 0.075,
-      duration: 0.55,
+      delay: constrained ? Math.min(i, 6) * 0.035 : Math.min(i, 14) * 0.075,
+      duration: constrained ? 0.3 : 0.55,
       ease: [0.22, 1, 0.36, 1],
     },
   }),
   hidden: {
-    filter: "blur(10px)",
+    ...(constrained ? {} : { filter: "blur(10px)" }),
     y: -16,
     opacity: 0,
   },
-};
+});
 
-const scaleVariants: Variants = {
+const getScaleVariants = (constrained: boolean): Variants => ({
   visible: (i: number) => ({
     opacity: 1,
     scale: 1,
-    filter: "blur(0px)",
+    ...(constrained ? {} : { filter: "blur(0px)" }),
     transition: {
-      delay: Math.min(i, 14) * 0.075,
-      duration: 0.65,
+      delay: constrained ? Math.min(i, 6) * 0.035 : Math.min(i, 14) * 0.075,
+      duration: constrained ? 0.35 : 0.65,
       ease: [0.22, 1, 0.36, 1],
     },
   }),
   hidden: {
-    filter: "blur(10px)",
+    ...(constrained ? {} : { filter: "blur(10px)" }),
     scale: 0.985,
     opacity: 0,
   },
-};
+});
 
 export default function AboutSection3({
   id,
@@ -98,7 +99,7 @@ export default function AboutSection3({
   imageAlt = "SIEME headquarters architectural facade with illuminated SIEME signage, warm timber entrance, and lush greenery",
   leftStats = [
     { value: "4", label: "flagship divisions" },
-    { value: "AI +", label: "hardware systems" },
+    { value: "SaaS +", label: "hardware systems" },
   ],
   featuredStat = {
     value: siteConfig.claims.reliabilityValue,
@@ -134,6 +135,9 @@ export default function AboutSection3({
   const heroRef = useRef<HTMLDivElement>(null);
   const rawId = useId();
   const clipId = `clip-inverted-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const isConstrained = getIsConstrainedDevice();
+  const revealVariants = getRevealVariants(isConstrained);
+  const scaleVariants = getScaleVariants(isConstrained);
 
   return (
     <section
@@ -141,27 +145,25 @@ export default function AboutSection3({
       ref={heroRef}
       aria-label={eyebrow}
       className={cn(
-        "relative z-10 py-12 md:py-16 px-4 sm:px-6 lg:px-8 bg-[#f9f9f9] scroll-mt-24",
+        "relative z-10 py-14 md:py-20 px-6 sm:px-10 lg:px-14 bg-white scroll-mt-24",
         className
       )}
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <div className="relative">
           {/* Header carved into the top-left inverted architectural cutout */}
           <div className="flex justify-between items-center mb-3 md:mb-0 md:w-[83%] md:absolute lg:top-3 md:top-1 z-10">
             <div className="flex items-center gap-2.5 text-xl">
               <span
                 aria-hidden="true"
-                className="text-[#141414] inline-block animate-[spin_10s_linear_infinite]"
-              >
-                &#10033;
-              </span>
+                className="w-2 h-2 rounded-full bg-[#0a45ff] inline-block shrink-0"
+              />
               <TimelineContent
                 as="span"
                 animationNum={0}
                 timelineRef={heroRef}
                 customVariants={revealVariants}
-                className="text-xs sm:text-sm font-semibold tracking-[0.16em] text-neutral-700"
+                className="font-mono text-xs sm:text-[13px] font-semibold uppercase tracking-[0.2em] text-[#0176d3]"
               >
                 {eyebrow}
               </TimelineContent>
@@ -171,7 +173,7 @@ export default function AboutSection3({
               {socialLinks.map((item, idx) => {
                 const isExternal = /^https?:\/\//i.test(item.href);
                 const tileClasses =
-                  "w-7 h-7 sm:w-8 sm:h-8 border border-neutral-200 bg-white hover:bg-[#141414] hover:border-[#141414] text-neutral-700 hover:text-white rounded-lg flex items-center justify-center transition-colors duration-200 shadow-xs";
+                  "w-7 h-7 sm:w-8 sm:h-8 border border-zinc-200 bg-[#fafafa] hover:bg-[#0a45ff] hover:border-[#0a45ff] text-zinc-700 hover:text-white rounded-lg flex items-center justify-center transition-colors duration-200 shadow-xs";
 
                 return (
                   <TimelineContent
@@ -254,10 +256,10 @@ export default function AboutSection3({
                   key={stat.label}
                   className="flex items-center gap-2 mb-1 sm:text-base text-xs"
                 >
-                  <span className="text-[#141414] font-semibold">{stat.value}</span>
-                  <span className="text-neutral-600">{stat.label}</span>
+                  <span className="text-[#0176d3] font-semibold">{stat.value}</span>
+                  <span className="text-zinc-600">{stat.label}</span>
                   {idx < leftStats.length - 1 && (
-                    <span className="text-neutral-300" aria-hidden="true">
+                    <span className="text-zinc-300" aria-hidden="true">
                       |
                     </span>
                   )}
@@ -273,10 +275,10 @@ export default function AboutSection3({
                 customVariants={revealVariants}
                 className="flex lg:text-2xl xl:text-3xl sm:text-xl text-lg items-baseline gap-1.5 mb-1 whitespace-nowrap"
               >
-                <span className="text-[#141414] font-semibold">
+                <span className="text-[#0a45ff] font-semibold">
                   {featuredStat.value}
                 </span>
-                <span className="text-neutral-600 font-medium uppercase tracking-tight">
+                <span className="text-[#111111] font-semibold uppercase tracking-tight">
                   {featuredStat.label}
                 </span>
               </TimelineContent>
@@ -288,19 +290,22 @@ export default function AboutSection3({
                 customVariants={revealVariants}
                 className="flex items-center gap-1.5 mb-1 text-xs xl:text-sm whitespace-nowrap"
               >
-                <span className="text-[#141414] font-semibold">
+                <span className="text-[#0176d3] font-semibold">
                   {featuredSubStat.value}
                 </span>
-                <span className="text-neutral-600">{featuredSubStat.label}</span>
+                <span className="text-zinc-600">{featuredSubStat.label}</span>
               </TimelineContent>
             </div>
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="grid md:grid-cols-3 gap-8 pt-2 md:pt-4">
+        <div className="grid md:grid-cols-3 gap-8 pt-4 md:pt-6">
           <div className="md:col-span-2">
-            <h2 className="sm:text-4xl md:text-5xl text-[2rem] leading-[1.08] text-neutral-950 mb-6 md:mb-8">
+            <h2
+              className="sm:text-4xl md:text-5xl text-[2rem] leading-[1.06] font-semibold tracking-[-0.032em] text-[#111111] mb-6 md:mb-8"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
               <VerticalCutReveal
                 splitBy="words"
                 staggerDuration={0.07}
@@ -362,7 +367,7 @@ export default function AboutSection3({
                 animationNum={11}
                 timelineRef={heroRef}
                 customVariants={revealVariants}
-                className="text-[#141414] text-2xl font-semibold tracking-[0.2em] mb-1.5"
+                className="text-[#111111] text-2xl font-semibold tracking-[0.2em] mb-1.5"
               >
                 {brandName}
               </TimelineContent>
@@ -372,7 +377,7 @@ export default function AboutSection3({
                 animationNum={12}
                 timelineRef={heroRef}
                 customVariants={revealVariants}
-                className="text-neutral-600 text-sm font-medium mb-6 md:mb-8"
+                className="text-[#0176d3] font-mono text-xs font-semibold uppercase tracking-[0.14em] mb-6 md:mb-8"
               >
                 {brandTagline}
               </TimelineContent>
@@ -384,7 +389,7 @@ export default function AboutSection3({
                 customVariants={revealVariants}
                 className="mb-6"
               >
-                <p className="text-neutral-900 font-medium leading-relaxed">
+                <p className="text-[#111111] font-medium leading-relaxed">
                   {ctaPrompt}
                 </p>
               </TimelineContent>
@@ -398,7 +403,7 @@ export default function AboutSection3({
               >
                 <Link
                   to={ctaHref}
-                  className="bg-[#1e1e1e] hover:bg-black shadow-lg shadow-black/15 border border-neutral-800 inline-flex items-center justify-center w-fit gap-2 hover:gap-3.5 transition-all duration-300 ease-in-out text-white px-5 py-3 rounded-lg font-medium text-sm tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
+                  className="bg-[#0a45ff] hover:bg-[#0035db] shadow-[0_10px_24px_-8px_rgba(10,69,255,0.45)] inline-flex items-center justify-center w-fit gap-2 hover:gap-3.5 transition-all duration-300 ease-in-out text-white px-6 py-3 rounded-full font-semibold text-sm tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a45ff]"
                 >
                   {ctaLabel}
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
