@@ -61,14 +61,11 @@ export function CTA01({
       aria-label="Schedule a SIEME demo"
       className={cn("bg-white", className)}
     >
-      <div className="sm:py-16 py-10">
-        <div className="max-w-7xl mx-auto sm:px-12 px-4">
+      <div className="py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
           <div
             ref={ref}
-            className={cn(
-              "relative isolate overflow-hidden min-h-96 flex items-center justify-center px-6 py-14 sm:py-16 border border-zinc-200 rounded-3xl bg-[#f8faff]",
-              "before:content-[''] before:absolute before:w-full before:h-4/5 before:bg-[radial-gradient(ellipse_at_center,rgba(10,69,255,0.10)_0%,rgba(255,255,255,0.65)_48%,rgba(1,118,211,0.12)_76%,transparent_100%)] before:rounded-full before:top-20 before:-z-10"
-            )}
+            className="relative overflow-hidden min-h-[22rem] flex items-center justify-center px-6 sm:px-10 py-14 sm:py-16 border border-zinc-200 rounded-3xl bg-linear-to-br from-[#f8faff] via-white to-[#eef4ff] shadow-[0_24px_60px_-28px_rgba(3,45,96,0.12)]"
           >
             <motion.div
               initial={prefersReducedMotion ? false : { y: 20, opacity: 0 }}
@@ -82,16 +79,16 @@ export function CTA01({
                 delay: 0.08,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="flex flex-col gap-6 items-center mx-auto"
+              className="flex flex-col gap-6 items-center mx-auto max-w-3xl"
             >
-              <div className="flex flex-col gap-3 items-center text-center">
+              <div className="flex flex-col gap-3.5 items-center text-center">
                 <h2
-                  className="text-3xl sm:text-4xl md:text-5xl leading-[1.06] font-semibold tracking-[-0.032em] text-[#111111]"
+                  className="text-3xl sm:text-4xl md:text-5xl leading-[1.06] font-semibold tracking-[-0.032em] text-[#111111] text-balance"
                   style={{ fontFamily: "var(--font-sans)" }}
                 >
                   {title}
                 </h2>
-                <p className="max-w-2xl mx-auto text-sm sm:text-base text-zinc-600 leading-relaxed">
+                <p className="max-w-xl mx-auto text-sm sm:text-base text-zinc-600 leading-relaxed">
                   {description}
                 </p>
               </div>
