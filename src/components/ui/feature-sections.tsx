@@ -32,7 +32,7 @@ const SIEME_PROGRESS_CARD: MotionFlowProgressCardConfig = {
   progressLabel: "Calibrating flagship suite",
   targetPercent: 60,
   bullets: [
-    "Make world-class intelligence accessible without enterprise bloat.",
+    "Powerful intelligence, accessible to every business. No unnecessary overhead.",
     "Redefine affordable premium with clarity and precision.",
   ],
 };

@@ -216,7 +216,7 @@ describe("UI Components", () => {
       screen.getByRole("img", { name: "SIEME Intelligence" })
     ).toBeInTheDocument();
     expect(screen.getByText("Intelligence")).toBeInTheDocument();
-    expect(screen.getByText("the signature")).toBeInTheDocument();
+    expect(screen.getByText("The Signature")).toBeInTheDocument();
     expect(
       forcedContainer.querySelector('img[src="/intelligence-entry-bg.jpg"]')
     ).toBeInTheDocument();

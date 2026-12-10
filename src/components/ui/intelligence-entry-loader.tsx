@@ -345,9 +345,9 @@ export function IntelligenceEntryLoader({
           initial={isConstrained ? { opacity: 0 } : { opacity: 0, filter: "blur(6px)" }}
           animate={isConstrained ? { opacity: 0.9 } : { opacity: 0.9, filter: "blur(0px)" }}
           transition={{ duration: 0.7, delay: 1.55, ease: [0.22, 1, 0.36, 1] }}
-          className="text-[12px] sm:text-[13px] font-sans lowercase tracking-[0.28em] text-blue-100/90 text-center"
+          className="text-[12px] sm:text-[13px] font-sans tracking-[0.28em] text-blue-100/90 text-center"
         >
-          the signature
+          The Signature
         </motion.span>
       </motion.div>
     </motion.div>

@@ -88,7 +88,7 @@ export default function Footer() {
   const surfaceClass = "bg-[#fdfdfd] text-neutral-900 border-zinc-300/90";
   const dividerClass = "border-zinc-300";
   const mutedTextClass = "text-zinc-600";
-  const headingClass = "text-[#141414]";
+  const headingClass = "text-[#111111]";
   const linkClass = "text-sm md:text-[13px] text-zinc-600 hover:text-[#141414] transition-colors";
   const iconTileClass =
     "hover:-translate-y-1 border border-dotted border-zinc-300 hover:border-zinc-900 rounded-xl p-2.5 text-zinc-700 hover:text-[#141414] bg-white transition-all shadow-2xs";
@@ -139,7 +139,8 @@ export default function Footer() {
                 <div key={section.id}>
                   <h3
                     id={`${category.id}-${section.id}-heading`}
-                    className={`text-xl mb-3.5 ${headingClass}`}
+                    className={`text-base sm:text-lg font-semibold tracking-[-0.02em] mb-3.5 ${headingClass}`}
+                    style={{ fontFamily: "var(--font-sans)", fontVariationSettings: "normal" }}
                   >
                     {section.name}
                   </h3>
