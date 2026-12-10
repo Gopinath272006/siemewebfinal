@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useInRouterContext } from "react-router-dom";
+import { isEntryHeld, whenEntryReleased } from "@/lib/entry-gate";
+import { HERO_SKY_IMAGE, HERO_SKYLINE_IMAGE } from "@/lib/hero-assets";
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -51,10 +53,9 @@ const SPLIT_PROGRESS = 0.74;
 
 const UNSPLASH_ASSETS = {
   // Serene daylight blue sky & clouds for the main hero backdrop
-  sky: "https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=1800&q=80",
+  sky: HERO_SKY_IMAGE,
   // Modern architectural glass horizon for hero bottom silhouette
-  architectureFg:
-    "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=80",
+  architectureFg: HERO_SKYLINE_IMAGE,
   // Studio portrait avatars for live workspace chat nodes
   avatarOne:
     "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
@@ -1747,7 +1748,7 @@ export function FlooLandingScroll({
       };
     }
 
-    const startTime = performance.now();
+    let startTime = performance.now();
     let targetS = getScrollMetrics().progress;
     let currentS = targetS;
     let rafId = 0;
@@ -1763,7 +1764,8 @@ export function FlooLandingScroll({
       lastDrawTime = now;
 
       syncPinPosition();
-      const elapsed = (now - startTime) / 1000;
+      const held = isEntryHeld();
+      const elapsed = held ? 0 : (now - startTime) / 1000;
       targetS = getScrollMetrics().progress;
       scrollProgressRef.current = targetS;
       currentS += (targetS - currentS) * lerpFactor;
@@ -1771,7 +1773,7 @@ export function FlooLandingScroll({
 
       renderFrame(elapsed, currentS);
 
-      if (elapsed < INTRO_DURATION_S || currentS !== targetS) {
+      if ((!held && elapsed < INTRO_DURATION_S) || currentS !== targetS) {
         rafId = requestAnimationFrame(tick);
       } else {
         rafId = 0;
@@ -1798,9 +1800,19 @@ export function FlooLandingScroll({
     const scrollTarget = scrollMode === "container" ? outer : window;
     scrollTarget.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", wake);
-    rafId = requestAnimationFrame(tick);
+
+    // Hold the intro at its first frame while the entry loader covers the page,
+    // then play it as the curtain lifts.
+    renderFrame(0, currentS);
+    const stopWaitingForEntry = whenEntryReleased(() => {
+      startTime = performance.now();
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
 
     return () => {
+      stopWaitingForEntry();
       wakeRef.current = null;
       cancelAnimationFrame(rafId);
       scrollTarget.removeEventListener("scroll", wake);

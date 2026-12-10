@@ -5,12 +5,36 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { getIsConstrainedDevice, getPrefersReducedMotion } from "@/hooks/use-in-view-safe";
 import { SIEME_LETTER_GROUPS } from "@/lib/sieme-logo-paths";
+import { holdEntry, releaseEntry } from "@/lib/entry-gate";
+import { HERO_IMAGE_URLS } from "@/lib/hero-assets";
 
 export interface SiemeEntryLoaderProps {
   /** Override automated/reduced-motion bypass when testing or demoing the preloader. */
   forceShow?: boolean;
   /** Optional callback fired once the curtain wipe clears the viewport. */
   onComplete?: () => void;
+}
+
+/** The logo ignition needs this long to finish before the curtain may lift. */
+const MIN_INTRO_MS = 2550;
+/** Never hold visitors longer than this, even if hero imagery is still loading. */
+const MAX_INTRO_MS = 4500;
+
+/** Resolves once the image is downloaded and decoded (or has failed). */
+function preloadImage(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      if (typeof img.decode === "function") {
+        img.decode().then(() => resolve(), () => resolve());
+      } else {
+        resolve();
+      }
+    };
+    img.onerror = () => resolve();
+    img.src = url;
+  });
 }
 
 const INITIAL_CURTAIN_PATH = "M0 0 L1440 0 L1440 1000 Q720 1000 0 1000 Z";
@@ -42,30 +66,60 @@ export function SiemeEntryLoader({
   forceShow = false,
   onComplete,
 }: SiemeEntryLoaderProps) {
-  const [visible, setVisible] = useState(() =>
-    shouldRenderPreloaderOnBoot(forceShow)
-  );
+  const [visible, setVisible] = useState(() => {
+    const show = shouldRenderPreloaderOnBoot(forceShow);
+    // Hold the page's own intro animations until the curtain lifts.
+    if (show) holdEntry();
+    return show;
+  });
   const [phase, setPhase] = useState<"intro" | "exiting">("intro");
 
   useEffect(() => {
     if (!visible) return;
 
+    let cancelled = false;
+    let minElapsed = false;
+    // Only the home page has hero imagery worth waiting for.
+    let assetsReady = window.location.pathname !== "/";
+
+    const exit = () => {
+      if (!cancelled) setPhase("exiting");
+    };
+    const exitWhenReady = () => {
+      if (minElapsed && assetsReady) exit();
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setPhase("exiting");
-      }
+      if (e.key === "Escape") exit();
     };
     window.addEventListener("keydown", handleKeyDown);
 
-    const exitTimer = window.setTimeout(() => {
-      setPhase("exiting");
-    }, 2550);
+    if (!assetsReady) {
+      Promise.all(HERO_IMAGE_URLS.map(preloadImage)).then(() => {
+        assetsReady = true;
+        exitWhenReady();
+      });
+    }
+
+    const minTimer = window.setTimeout(() => {
+      minElapsed = true;
+      exitWhenReady();
+    }, MIN_INTRO_MS);
+    const maxTimer = window.setTimeout(exit, MAX_INTRO_MS);
 
     return () => {
+      cancelled = true;
       window.removeEventListener("keydown", handleKeyDown);
-      window.clearTimeout(exitTimer);
+      window.clearTimeout(minTimer);
+      window.clearTimeout(maxTimer);
     };
   }, [visible]);
+
+  // Let the page start its intro as the curtain begins to lift. The max timer
+  // above guarantees this always happens.
+  useEffect(() => {
+    if (phase === "exiting") releaseEntry();
+  }, [phase]);
 
   if (!visible) return null;
 

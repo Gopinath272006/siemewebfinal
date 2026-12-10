@@ -70,8 +70,21 @@ function ScrollAndUtmHandler() {
   return null;
 }
 
+/**
+ * Hands off from the static boot screen in index.html. The entry loader (when
+ * shown) mounts in the same commit at a higher z-index, so dropping the boot
+ * screen here is seamless and never exposes the prerendered SEO markup.
+ */
+function useReleaseBootScreen() {
+  useEffect(() => {
+    window.__siemeMounted = true;
+    document.documentElement.classList.remove("sieme-boot");
+  }, []);
+}
+
 function App() {
   const isConstrained = getIsConstrainedDevice();
+  useReleaseBootScreen();
 
   return (
     <ErrorBoundary>

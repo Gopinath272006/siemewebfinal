@@ -25,9 +25,27 @@
       .sieme-ssr-title{margin:0 0 18px;font-family:"Newsreader Variable","Newsreader",Georgia,"Times New Roman",serif;font-weight:450;font-size:clamp(2.25rem,5vw,4rem);line-height:1.06;letter-spacing:-0.035em;color:#111}
       .sieme-ssr-desc{margin:0 auto 28px;max-width:40rem;font-size:17px;line-height:1.6;color:#52525b}
       @media(min-width:768px){.sieme-ssr-nav{display:flex}}
+      /* Boot screen: mirrors the first frame of SiemeEntryLoader so the entry animation starts from first paint */
+      #sieme-boot{display:none}
+      html.sieme-js #root>.sieme-ssr{visibility:hidden}
+      html.sieme-boot,html.sieme-boot body{background:#fdfdfd}
+      html.sieme-boot #sieme-boot{display:flex;position:fixed;inset:0;z-index:99;align-items:center;justify-content:center;background:#fdfdfd}
+      .sieme-boot-in{display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px}
+      .sieme-boot-logo{display:block;width:210px;height:auto;overflow:visible}
+      .sieme-boot-logo path{fill:rgba(20,20,20,.08);stroke:rgba(20,20,20,.08);stroke-width:2.4;stroke-linejoin:round}
+      .sieme-boot-tag{visibility:hidden;font-size:9.5px;line-height:1.5;letter-spacing:.42em;text-transform:uppercase}
+      @media(min-width:640px){.sieme-boot-logo{width:270px}.sieme-boot-tag{font-size:10.5px}}
+      @media(min-width:768px){.sieme-boot-logo{width:320px}}
     </style>
+    <script>
+      (function(){var d=document.documentElement,l=location,p=l.pathname.replace(/\/+$/,"")||"/";d.classList.add("sieme-js");
+      var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,forced=/[?&]entry=1(&|$)/.test(l.search);
+      if(!rm&&p!=="/intelligence"&&(forced||(!navigator.webdriver&&p==="/")))d.classList.add("sieme-boot");
+      setTimeout(function(){if(!window.__siemeMounted)d.classList.remove("sieme-js","sieme-boot")},10000)})();
+    </script>
   </head>
   <body class="bg-white text-slate-950 antialiased selection:bg-teal-600 selection:text-white">
+    <div id="sieme-boot" aria-hidden="true"><div class="sieme-boot-in"><svg class="sieme-boot-logo" viewBox="140 0 1045 185" xmlns="http://www.w3.org/2000/svg"><path d="M355.338 6.90002L355.296 42.3375H205.129C194.692 42.3375 189.129 48.8792 189.004 56.6084C188.838 65.3376 195.025 71.9 206.108 71.9416L306.4 72.2124C329.796 72.296 349.108 84.7332 356.275 102.254C361.567 115.212 361.921 128.233 356.588 141.462C349.588 158.9 330.067 173.338 306.046 173.442L145.9 173.921V137.65L301.317 137.483C308.754 137.483 314.358 134.608 316.441 128.65C317.671 125.088 317.733 120.733 316.441 117.046C314.775 112.233 309.817 108.921 303.441 108.9L202.233 108.629C188.317 108.588 175.067 104.067 165.025 96.8584C154.192 89.0668 148.483 78.296 146.796 66.8376L145.9 64.2752L146.254 51.7124C148.067 30.2333 165.921 12.3167 191.525 6.90002H355.338Z"/><path d="M437.879 6.90002L437.504 172.733L399.9 172.754V6.90002H437.879Z"/><path d="M664.9 6.90002L664.484 42.3375H477.9L478.025 6.90002H664.9Z"/><path d="M518.776 140.088H664.504V175.733L477.9 175.754V74.9208L639.692 74.9L639.732 110.629H518.732L518.776 140.088Z"/><path d="M749.608 6.90002L826.316 101.317L902.42 6.90002H942.004L942.588 172.712L903.524 172.754L903.336 60.4208L825.628 155.004L747.796 60.5252L747.712 172.796L708.9 172.712L709.088 6.90002H749.608Z"/><path d="M1175.9 6.90002L1175.48 42.3375H988.9L989.024 6.90002H1175.9Z"/><path d="M1029.78 137.088H1175.5V172.733L988.9 172.754V71.9208L1150.69 71.9L1150.73 107.629H1029.73L1029.78 137.088Z"/></svg><span class="sieme-boot-tag">Intelligence Democratized</span></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -9,6 +9,7 @@ import {
   CONSUMER_PRODUCT_SUMMARIES,
   normalizeBaseUrl,
 } from "../src/lib/seo-schema.js";
+import { HERO_IMAGE_URLS } from "../src/lib/hero-assets.js";
 
 const distDir = path.resolve("dist");
 const baseUrl = normalizeBaseUrl(process.env.VITE_SITE_URL || "https://sieme.in");
@@ -361,6 +362,15 @@ function renderPrerenderedHtml(r) {
     `    <meta name="twitter:image" content="${escapeAttr(ogImageUrl)}" />`,
     `    <meta name="twitter:image:alt" content="${escapeAttr(ogImageAlt)}" />`,
     `    <script type="application/ld+json">${JSON.stringify(seoGraph)}</script>`,
+    // Home hero imagery downloads alongside the JS bundle so it is ready when the entry curtain lifts.
+    ...(r.path === "/"
+      ? [
+          `    <link rel="preconnect" href="https://images.unsplash.com" />`,
+          ...HERO_IMAGE_URLS.map(
+            (url) => `    <link rel="preload" as="image" href="${escapeAttr(url)}" fetchpriority="high" />`
+          ),
+        ]
+      : []),
     `  </head>`,
   ].join("\n");
 
